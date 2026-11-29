@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file komari/admin/v1/dashboard.proto.
  */
 export const file_komari_admin_v1_dashboard: GenFile = /*@__PURE__*/
-  fileDesc("Ch9rb21hcmkvYWRtaW4vdjEvZGFzaGJvYXJkLnByb3RvEg9rb21hcmkuYWRtaW4udjEiaAoaR2V0RGFzaGJvYXJkU3VtbWFyeVJlcXVlc3QSMwoIc2VjdGlvbnMYASADKA4yIS5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkU2VjdGlvbhIVCg1yYW5raW5nX2xpbWl0GAIgASgNIlEKG0dldERhc2hib2FyZFN1bW1hcnlSZXNwb25zZRIyCgdzdW1tYXJ5GAEgASgLMiEua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFN1bW1hcnkiYwoZR2V0RGFzaGJvYXJkQ2hhcnRzUmVxdWVzdBIvCgZjaGFydHMYASADKA4yHy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQ2hhcnQSFQoNcmFua2luZ19saW1pdBgCIAEoDSJOChpHZXREYXNoYm9hcmRDaGFydHNSZXNwb25zZRIwCgZjaGFydHMYASABKAsyIC5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQ2hhcnRzIlMKHkxpc3REYXNoYm9hcmRBbGVydEl0ZW1zUmVxdWVzdBIxCgRraW5kGAEgASgOMiMua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0S2luZCK6AQofTGlzdERhc2hib2FyZEFsZXJ0SXRlbXNSZXNwb25zZRIxCgRraW5kGAEgASgOMiMua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0S2luZBIyCgVpdGVtcxgCIAMoCzIjLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydEl0ZW0SMAoMZ2VuZXJhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKJAwoQRGFzaGJvYXJkU3VtbWFyeRIyCgdzZXJ2ZXJzGAEgASgLMiEua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFNlcnZlcnMSNgoJcmVzb3VyY2VzGAIgASgLMiMua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFJlc291cmNlcxI0CghkYXRhYmFzZRgDIAEoCzIiLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmREYXRhYmFzZRIyCgdzdG9yYWdlGAQgASgLMiEua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFN0b3JhZ2USOwoMcmV0dXJuX3JvdXRlGAUgASgLMiUua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFJldHVyblJvdXRlEjAKBmFsZXJ0cxgGIAEoCzIgLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydHMSMAoMZ2VuZXJhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLmAQoPRGFzaGJvYXJkQ2hhcnRzEjIKB3RyYWZmaWMYASABKAsyIS5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkVHJhZmZpYxIyCgdsYXRlbmN5GAIgASgLMiEua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZExhdGVuY3kSOQoLcGFja2V0X2xvc3MYAyABKAsyJC5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkUGFja2V0TG9zcxIwCgxnZW5lcmF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIoABChBEYXNoYm9hcmRTZXJ2ZXJzEg0KBXRvdGFsGAEgASgFEg4KBm9ubGluZRgCIAEoBRIPCgdvZmZsaW5lGAMgASgFEjwKDW9mZmxpbmVfbm9kZXMYBCADKAsyJS5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkT2ZmbGluZU5vZGUihAEKFERhc2hib2FyZE9mZmxpbmVOb2RlEgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZyZWdpb24YAyABKAkSMgoJbGFzdF9zZWVuGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAiAEBQgwKCl9sYXN0X3NlZW4iwwEKEkRhc2hib2FyZFJlc291cmNlcxI3CgNjcHUYASADKAsyKi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkUmVzb3VyY2VSYW5rSXRlbRI6CgZtZW1vcnkYAiADKAsyKi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkUmVzb3VyY2VSYW5rSXRlbRI4CgRkaXNrGAMgAygLMioua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFJlc291cmNlUmFua0l0ZW0ijgEKGURhc2hib2FyZFJlc291cmNlUmFua0l0ZW0SDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2NwdV9wZXJjZW50GAMgASgBEhYKDm1lbW9yeV9wZXJjZW50GAQgASgBEhQKDGRpc2tfcGVyY2VudBgFIAEoARISCgpkZXRhaWxfdXJsGAYgASgJIuABChFEYXNoYm9hcmREYXRhYmFzZRIMCgR0eXBlGAEgASgJEhMKC3RvdGFsX2J5dGVzGAIgASgDEjUKBG1haW4YAyABKAsyJy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkRGF0YWJhc2VTdG9yZRI7Cgptb25pdG9yaW5nGAQgASgLMicua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZERhdGFiYXNlU3RvcmUSHgoRbG9jYWxfdG90YWxfYnl0ZXMYBSABKANIAIgBAUIUChJfbG9jYWxfdG90YWxfYnl0ZXMiuQEKFkRhc2hib2FyZERhdGFiYXNlU3RvcmUSDgoGZHJpdmVyGAEgASgJEhAKCGxvY2F0aW9uGAIgASgJEhcKCnNpemVfYnl0ZXMYAyABKANIAIgBARI2CgVmaWxlcxgEIAEoCzInLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmREYXRhYmFzZUZpbGVzEg0KBWVycm9yGAUgASgJEg4KBmFjdGlvbhgGIAEoCUINCgtfc2l6ZV9ieXRlcyJWChZEYXNoYm9hcmREYXRhYmFzZUZpbGVzEhYKDmRhdGFiYXNlX2J5dGVzGAEgASgDEhEKCXdhbF9ieXRlcxgCIAEoAxIRCglzaG1fYnl0ZXMYAyABKAMivwEKEERhc2hib2FyZFN0b3JhZ2USGwoTZGF0YWJhc2VfZmlsZV9ieXRlcxgBIAEoAxIRCgl3YWxfYnl0ZXMYAiABKAMSEQoJc2htX2J5dGVzGAMgASgDEhYKDnJldGVudGlvbl9kYXlzGAQgASgFEjoKEWxhc3RfY29tcGFjdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAiAEBQhQKEl9sYXN0X2NvbXBhY3RlZF9hdCLSAQoURGFzaGJvYXJkUmV0dXJuUm91dGUSDQoFdGFza3MYASABKAMSDgoGYWN0aXZlGAIgASgDEg8KB2hlYWx0aHkYAyABKAMSEAoIc3dpdGNoZWQYBCABKAMSEAoIYWJub3JtYWwYBSABKAMSFQoNcmVjZW50X2V2ZW50cxgGIAEoAxJACgxsYXRlc3RfZXZlbnQYByABKAsyKi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkUmV0dXJuUm91dGVFdmVudBINCgVlcnJvchgIIAEoCSLHAQoZRGFzaGJvYXJkUmV0dXJuUm91dGVFdmVudBIKCgJpZBgBIAEoBBIRCgl0YXNrX25hbWUYAiABKAkSEQoJbm9kZV9uYW1lGAMgASgJEhUKDWV4cGVjdGVkX2xpbmUYBCABKAkSEQoJZnJvbV9saW5lGAUgASgJEg8KB3RvX2xpbmUYBiABKAkSDAoEa2luZBgHIAEoCRIvCgtvY2N1cnJlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi8gIKD0Rhc2hib2FyZEFsZXJ0cxI4CghyZXNvdXJjZRgBIAEoCzImLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydFN1bW1hcnkSNwoHb2ZmbGluZRgCIAEoCzImLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydFN1bW1hcnkSPAoMbGF0ZW5jeV9sb3NzGAMgASgLMiYua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0U3VtbWFyeRI3Cgd0cmFmZmljGAQgASgLMiYua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0U3VtbWFyeRI8CgxyZXR1cm5fcm91dGUYBSABKAsyJi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRTdW1tYXJ5EjcKB2JpbGxpbmcYBiABKAsyJi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRTdW1tYXJ5IqMBChVEYXNoYm9hcmRBbGVydFN1bW1hcnkSDwoHY3VycmVudBgBIAEoBRIWCg5hZmZlY3RlZF9ub2RlcxgCIAEoBRIXCg9yZWNvdmVyZWRfdG9kYXkYAyABKAUSOQoMbGF0ZXN0X2FsZXJ0GAQgASgLMiMua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0SXRlbRINCgVlcnJvchgFIAEoCSKiAgoSRGFzaGJvYXJkQWxlcnRJdGVtEjEKBGtpbmQYASABKA4yIy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRLaW5kEg0KBXRpdGxlGAIgASgJEhEKCW5vZGVfdXVpZBgDIAEoCRIRCglub2RlX25hbWUYBCABKAkSDwoHdGFza19pZBgFIAEoBBIRCgl0YXNrX25hbWUYBiABKAkSNAoLb2NjdXJyZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSACIAQESLwoGZHVlX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgBiAEBQg4KDF9vY2N1cnJlZF9hdEIJCgdfZHVlX2F0IvwDChBEYXNoYm9hcmRUcmFmZmljEhoKEnRvZGF5X3VwbG9hZF9ieXRlcxgBIAEoAxIcChR0b2RheV9kb3dubG9hZF9ieXRlcxgCIAEoAxIcChR0b2RheV9iaWxsYWJsZV9ieXRlcxgDIAEoAxI3CgZob3VybHkYBCADKAsyJy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkVHJhZmZpY0J1Y2tldBIzCgVkYWlseRgFIAMoCzIkLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRUcmFmZmljRGF5EjoKB3JhbmtpbmcYBiADKAsyKS5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkVHJhZmZpY1JhbmtJdGVtEhUKDWhpc3RvcnlfcmVhZHkYByABKAgSDQoFZXJyb3IYCCABKAkSEwoLdG9kYXlfZXJyb3IYCSABKAkSEwoLdHJlbmRfZXJyb3IYCiABKAkSFQoNcmFua2luZ19lcnJvchgLIAEoCRI7ChJhY2NvdW50aW5nX3Rocm91Z2gYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSACIAQESEwoLY2F0Y2hpbmdfdXAYDSABKAgSFgoOdHJlbmRfY292ZXJhZ2UYDiABKAlCFQoTX2FjY291bnRpbmdfdGhyb3VnaCJVChZEYXNoYm9hcmRUcmFmZmljQnVja2V0Eg0KBWxhYmVsGAEgASgJEhQKDHVwbG9hZF9ieXRlcxgCIAEoAxIWCg5kb3dubG9hZF9ieXRlcxgDIAEoAyKOAQoTRGFzaGJvYXJkVHJhZmZpY0RheRILCgNkYXkYASABKAkSFAoMdXBsb2FkX2J5dGVzGAIgASgDEhYKDmRvd25sb2FkX2J5dGVzGAMgASgDEhYKDmJpbGxhYmxlX2J5dGVzGAQgASgDEhYKCWF2YWlsYWJsZRgFIAEoCEgAiAEBQgwKCl9hdmFpbGFibGUikAEKGERhc2hib2FyZFRyYWZmaWNSYW5rSXRlbRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoMdXBsb2FkX2J5dGVzGAMgASgDEhYKDmRvd25sb2FkX2J5dGVzGAQgASgDEhYKDmJpbGxhYmxlX2J5dGVzGAUgASgDEhIKCmRldGFpbF91cmwYBiABKAkimQIKEERhc2hib2FyZExhdGVuY3kSEgoKYXZlcmFnZV9tcxgBIAEoARIPCgd0YXJnZXRzGAIgASgFEjYKBnBvaW50cxgDIAMoCzImLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRMYXRlbmN5UG9pbnQSOgoHcmFua2luZxgEIAMoCzIpLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRMYXRlbmN5UmFua0l0ZW0SRwoOaml0dGVyX3JhbmtpbmcYBSADKAsyLy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkTGF0ZW5jeUppdHRlclJhbmtJdGVtEhQKDGppdHRlcl9lcnJvchgGIAEoCRINCgVlcnJvchgHIAEoCSJVChVEYXNoYm9hcmRMYXRlbmN5UG9pbnQSKAoEdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKYXZlcmFnZV9tcxgCIAEoASJvChhEYXNoYm9hcmRMYXRlbmN5UmFua0l0ZW0SDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhIKCmF2ZXJhZ2VfbXMYAyABKAESDwoHdGFza19pZBgEIAEoBBISCgpkZXRhaWxfdXJsGAUgASgJIpwBCh5EYXNoYm9hcmRMYXRlbmN5Sml0dGVyUmFua0l0ZW0SDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC3ByZXZpb3VzX21zGAMgASgBEhIKCmN1cnJlbnRfbXMYBCABKAESEAoIZGVsdGFfbXMYBSABKAESDwoHdGFza19pZBgGIAEoBBISCgpkZXRhaWxfdXJsGAcgASgJInsKE0Rhc2hib2FyZFBhY2tldExvc3MSFgoOd2luZG93X21pbnV0ZXMYASABKAUSPQoHcmFua2luZxgCIAMoCzIsLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRQYWNrZXRMb3NzUmFua0l0ZW0SDQoFZXJyb3IYAyABKAkisAEKG0Rhc2hib2FyZFBhY2tldExvc3NSYW5rSXRlbRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHdGFza19pZBgDIAEoBBIRCgl0YXNrX25hbWUYBCABKAkSEQoJbG9zc19yYXRlGAUgASgBEgwKBGxvc3QYBiABKAUSDQoFdG90YWwYByABKAUSDQoFdmFsaWQYCCABKAUSEgoKZGV0YWlsX3VybBgJIAEoCSrWAQoQRGFzaGJvYXJkU2VjdGlvbhIhCh1EQVNIQk9BUkRfU0VDVElPTl9VTlNQRUNJRklFRBAAEh0KGURBU0hCT0FSRF9TRUNUSU9OX1NFUlZFUlMQARIfChtEQVNIQk9BUkRfU0VDVElPTl9SRVNPVVJDRVMQAhIdChlEQVNIQk9BUkRfU0VDVElPTl9TVE9SQUdFEAMSIgoeREFTSEJPQVJEX1NFQ1RJT05fUkVUVVJOX1JPVVRFEAQSHAoYREFTSEJPQVJEX1NFQ1RJT05fQUxFUlRTEAUqsAEKDkRhc2hib2FyZENoYXJ0Eh8KG0RBU0hCT0FSRF9DSEFSVF9VTlNQRUNJRklFRBAAEhsKF0RBU0hCT0FSRF9DSEFSVF9UUkFGRklDEAESGwoXREFTSEJPQVJEX0NIQVJUX0xBVEVOQ1kQAhIiCh5EQVNIQk9BUkRfQ0hBUlRfTEFURU5DWV9KSVRURVIQAxIfChtEQVNIQk9BUkRfQ0hBUlRfUEFDS0VUX0xPU1MQBCqRAgoSRGFzaGJvYXJkQWxlcnRLaW5kEiQKIERBU0hCT0FSRF9BTEVSVF9LSU5EX1VOU1BFQ0lGSUVEEAASIAocREFTSEJPQVJEX0FMRVJUX0tJTkRfT0ZGTElORRABEiEKHURBU0hCT0FSRF9BTEVSVF9LSU5EX1JFU09VUkNFEAISJQohREFTSEJPQVJEX0FMRVJUX0tJTkRfTEFURU5DWV9MT1NTEAMSIAocREFTSEJPQVJEX0FMRVJUX0tJTkRfVFJBRkZJQxAEEiUKIURBU0hCT0FSRF9BTEVSVF9LSU5EX1JFVFVSTl9ST1VURRAFEiAKHERBU0hCT0FSRF9BTEVSVF9LSU5EX0JJTExJTkcQBjKBAwoQRGFzaGJvYXJkU2VydmljZRJ1ChNHZXREYXNoYm9hcmRTdW1tYXJ5Eisua29tYXJpLmFkbWluLnYxLkdldERhc2hib2FyZFN1bW1hcnlSZXF1ZXN0Giwua29tYXJpLmFkbWluLnYxLkdldERhc2hib2FyZFN1bW1hcnlSZXNwb25zZSIDkAIBEnIKEkdldERhc2hib2FyZENoYXJ0cxIqLmtvbWFyaS5hZG1pbi52MS5HZXREYXNoYm9hcmRDaGFydHNSZXF1ZXN0Gisua29tYXJpLmFkbWluLnYxLkdldERhc2hib2FyZENoYXJ0c1Jlc3BvbnNlIgOQAgESgQEKF0xpc3REYXNoYm9hcmRBbGVydEl0ZW1zEi8ua29tYXJpLmFkbWluLnYxLkxpc3REYXNoYm9hcmRBbGVydEl0ZW1zUmVxdWVzdBowLmtvbWFyaS5hZG1pbi52MS5MaXN0RGFzaGJvYXJkQWxlcnRJdGVtc1Jlc3BvbnNlIgOQAgFCxQEKE2NvbS5rb21hcmkuYWRtaW4udjFCDkRhc2hib2FyZFByb3RvUAFaQGdpdGh1Yi5jb20vcjExMjM0NTY3L2tvbWFyaS1wcm90by9nZW4vZ28va29tYXJpL2FkbWluL3YxO2FkbWludjGiAgNLQViqAg9Lb21hcmkuQWRtaW4uVjHKAg9Lb21hcmlcQWRtaW5cVjHiAhtLb21hcmlcQWRtaW5cVjFcR1BCTWV0YWRhdGHqAhFLb21hcmk6OkFkbWluOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch9rb21hcmkvYWRtaW4vdjEvZGFzaGJvYXJkLnByb3RvEg9rb21hcmkuYWRtaW4udjEiaAoaR2V0RGFzaGJvYXJkU3VtbWFyeVJlcXVlc3QSMwoIc2VjdGlvbnMYASADKA4yIS5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkU2VjdGlvbhIVCg1yYW5raW5nX2xpbWl0GAIgASgNIlEKG0dldERhc2hib2FyZFN1bW1hcnlSZXNwb25zZRIyCgdzdW1tYXJ5GAEgASgLMiEua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFN1bW1hcnkiYwoZR2V0RGFzaGJvYXJkQ2hhcnRzUmVxdWVzdBIvCgZjaGFydHMYASADKA4yHy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQ2hhcnQSFQoNcmFua2luZ19saW1pdBgCIAEoDSJOChpHZXREYXNoYm9hcmRDaGFydHNSZXNwb25zZRIwCgZjaGFydHMYASABKAsyIC5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQ2hhcnRzIjMKH0dldERhc2hib2FyZFRyYWZmaWNUb2RheVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAki7gEKIEdldERhc2hib2FyZFRyYWZmaWNUb2RheVJlc3BvbnNlEgsKA2RheRgBIAEoCRIcChRmbGVldF9iaWxsYWJsZV9ieXRlcxgCIAEoAxI6CgRub2RlGAMgASgLMiwua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFRyYWZmaWNOb2RlQmlsbGluZxIrCgdyZWFkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2ChJhY2NvdW50aW5nX3Rocm91Z2gYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrUBChtEYXNoYm9hcmRUcmFmZmljTm9kZUJpbGxpbmcSEAoIaW5jbHVkZWQYASABKAgSFgoOYmlsbGFibGVfYnl0ZXMYAiABKAMSGAoQcmF3X3VwbG9hZF9ieXRlcxgDIAEoAxIaChJyYXdfZG93bmxvYWRfYnl0ZXMYBCABKAMSNgoSYWNjb3VudGluZ190aHJvdWdoGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJTCh5MaXN0RGFzaGJvYXJkQWxlcnRJdGVtc1JlcXVlc3QSMQoEa2luZBgBIAEoDjIjLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydEtpbmQiugEKH0xpc3REYXNoYm9hcmRBbGVydEl0ZW1zUmVzcG9uc2USMQoEa2luZBgBIAEoDjIjLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydEtpbmQSMgoFaXRlbXMYAiADKAsyIy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRJdGVtEjAKDGdlbmVyYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiiQMKEERhc2hib2FyZFN1bW1hcnkSMgoHc2VydmVycxgBIAEoCzIhLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRTZXJ2ZXJzEjYKCXJlc291cmNlcxgCIAEoCzIjLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRSZXNvdXJjZXMSNAoIZGF0YWJhc2UYAyABKAsyIi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkRGF0YWJhc2USMgoHc3RvcmFnZRgEIAEoCzIhLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRTdG9yYWdlEjsKDHJldHVybl9yb3V0ZRgFIAEoCzIlLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRSZXR1cm5Sb3V0ZRIwCgZhbGVydHMYBiABKAsyIC5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRzEjAKDGdlbmVyYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi5gEKD0Rhc2hib2FyZENoYXJ0cxIyCgd0cmFmZmljGAEgASgLMiEua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFRyYWZmaWMSMgoHbGF0ZW5jeRgCIAEoCzIhLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRMYXRlbmN5EjkKC3BhY2tldF9sb3NzGAMgASgLMiQua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFBhY2tldExvc3MSMAoMZ2VuZXJhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKAAQoQRGFzaGJvYXJkU2VydmVycxINCgV0b3RhbBgBIAEoBRIOCgZvbmxpbmUYAiABKAUSDwoHb2ZmbGluZRgDIAEoBRI8Cg1vZmZsaW5lX25vZGVzGAQgAygLMiUua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZE9mZmxpbmVOb2RlIoQBChREYXNoYm9hcmRPZmZsaW5lTm9kZRIMCgR1dWlkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGcmVnaW9uGAMgASgJEjIKCWxhc3Rfc2VlbhgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAIgBAUIMCgpfbGFzdF9zZWVuIsMBChJEYXNoYm9hcmRSZXNvdXJjZXMSNwoDY3B1GAEgAygLMioua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFJlc291cmNlUmFua0l0ZW0SOgoGbWVtb3J5GAIgAygLMioua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFJlc291cmNlUmFua0l0ZW0SOAoEZGlzaxgDIAMoCzIqLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRSZXNvdXJjZVJhbmtJdGVtIo4BChlEYXNoYm9hcmRSZXNvdXJjZVJhbmtJdGVtEgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtjcHVfcGVyY2VudBgDIAEoARIWCg5tZW1vcnlfcGVyY2VudBgEIAEoARIUCgxkaXNrX3BlcmNlbnQYBSABKAESEgoKZGV0YWlsX3VybBgGIAEoCSLgAQoRRGFzaGJvYXJkRGF0YWJhc2USDAoEdHlwZRgBIAEoCRITCgt0b3RhbF9ieXRlcxgCIAEoAxI1CgRtYWluGAMgASgLMicua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZERhdGFiYXNlU3RvcmUSOwoKbW9uaXRvcmluZxgEIAEoCzInLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmREYXRhYmFzZVN0b3JlEh4KEWxvY2FsX3RvdGFsX2J5dGVzGAUgASgDSACIAQFCFAoSX2xvY2FsX3RvdGFsX2J5dGVzIrkBChZEYXNoYm9hcmREYXRhYmFzZVN0b3JlEg4KBmRyaXZlchgBIAEoCRIQCghsb2NhdGlvbhgCIAEoCRIXCgpzaXplX2J5dGVzGAMgASgDSACIAQESNgoFZmlsZXMYBCABKAsyJy5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkRGF0YWJhc2VGaWxlcxINCgVlcnJvchgFIAEoCRIOCgZhY3Rpb24YBiABKAlCDQoLX3NpemVfYnl0ZXMiVgoWRGFzaGJvYXJkRGF0YWJhc2VGaWxlcxIWCg5kYXRhYmFzZV9ieXRlcxgBIAEoAxIRCgl3YWxfYnl0ZXMYAiABKAMSEQoJc2htX2J5dGVzGAMgASgDIr8BChBEYXNoYm9hcmRTdG9yYWdlEhsKE2RhdGFiYXNlX2ZpbGVfYnl0ZXMYASABKAMSEQoJd2FsX2J5dGVzGAIgASgDEhEKCXNobV9ieXRlcxgDIAEoAxIWCg5yZXRlbnRpb25fZGF5cxgEIAEoBRI6ChFsYXN0X2NvbXBhY3RlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAIgBAUIUChJfbGFzdF9jb21wYWN0ZWRfYXQi0gEKFERhc2hib2FyZFJldHVyblJvdXRlEg0KBXRhc2tzGAEgASgDEg4KBmFjdGl2ZRgCIAEoAxIPCgdoZWFsdGh5GAMgASgDEhAKCHN3aXRjaGVkGAQgASgDEhAKCGFibm9ybWFsGAUgASgDEhUKDXJlY2VudF9ldmVudHMYBiABKAMSQAoMbGF0ZXN0X2V2ZW50GAcgASgLMioua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFJldHVyblJvdXRlRXZlbnQSDQoFZXJyb3IYCCABKAkixwEKGURhc2hib2FyZFJldHVyblJvdXRlRXZlbnQSCgoCaWQYASABKAQSEQoJdGFza19uYW1lGAIgASgJEhEKCW5vZGVfbmFtZRgDIAEoCRIVCg1leHBlY3RlZF9saW5lGAQgASgJEhEKCWZyb21fbGluZRgFIAEoCRIPCgd0b19saW5lGAYgASgJEgwKBGtpbmQYByABKAkSLwoLb2NjdXJyZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIvICCg9EYXNoYm9hcmRBbGVydHMSOAoIcmVzb3VyY2UYASABKAsyJi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRTdW1tYXJ5EjcKB29mZmxpbmUYAiABKAsyJi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkQWxlcnRTdW1tYXJ5EjwKDGxhdGVuY3lfbG9zcxgDIAEoCzImLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydFN1bW1hcnkSNwoHdHJhZmZpYxgEIAEoCzImLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydFN1bW1hcnkSPAoMcmV0dXJuX3JvdXRlGAUgASgLMiYua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0U3VtbWFyeRI3CgdiaWxsaW5nGAYgASgLMiYua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0U3VtbWFyeSKjAQoVRGFzaGJvYXJkQWxlcnRTdW1tYXJ5Eg8KB2N1cnJlbnQYASABKAUSFgoOYWZmZWN0ZWRfbm9kZXMYAiABKAUSFwoPcmVjb3ZlcmVkX3RvZGF5GAMgASgFEjkKDGxhdGVzdF9hbGVydBgEIAEoCzIjLmtvbWFyaS5hZG1pbi52MS5EYXNoYm9hcmRBbGVydEl0ZW0SDQoFZXJyb3IYBSABKAkiogIKEkRhc2hib2FyZEFsZXJ0SXRlbRIxCgRraW5kGAEgASgOMiMua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZEFsZXJ0S2luZBINCgV0aXRsZRgCIAEoCRIRCglub2RlX3V1aWQYAyABKAkSEQoJbm9kZV9uYW1lGAQgASgJEg8KB3Rhc2tfaWQYBSABKAQSEQoJdGFza19uYW1lGAYgASgJEjQKC29jY3VycmVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAiAEBEi8KBmR1ZV9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAYgBAUIOCgxfb2NjdXJyZWRfYXRCCQoHX2R1ZV9hdCL8AwoQRGFzaGJvYXJkVHJhZmZpYxIaChJ0b2RheV91cGxvYWRfYnl0ZXMYASABKAMSHAoUdG9kYXlfZG93bmxvYWRfYnl0ZXMYAiABKAMSHAoUdG9kYXlfYmlsbGFibGVfYnl0ZXMYAyABKAMSNwoGaG91cmx5GAQgAygLMicua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFRyYWZmaWNCdWNrZXQSMwoFZGFpbHkYBSADKAsyJC5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkVHJhZmZpY0RheRI6CgdyYW5raW5nGAYgAygLMikua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZFRyYWZmaWNSYW5rSXRlbRIVCg1oaXN0b3J5X3JlYWR5GAcgASgIEg0KBWVycm9yGAggASgJEhMKC3RvZGF5X2Vycm9yGAkgASgJEhMKC3RyZW5kX2Vycm9yGAogASgJEhUKDXJhbmtpbmdfZXJyb3IYCyABKAkSOwoSYWNjb3VudGluZ190aHJvdWdoGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAiAEBEhMKC2NhdGNoaW5nX3VwGA0gASgIEhYKDnRyZW5kX2NvdmVyYWdlGA4gASgJQhUKE19hY2NvdW50aW5nX3Rocm91Z2giVQoWRGFzaGJvYXJkVHJhZmZpY0J1Y2tldBINCgVsYWJlbBgBIAEoCRIUCgx1cGxvYWRfYnl0ZXMYAiABKAMSFgoOZG93bmxvYWRfYnl0ZXMYAyABKAMijgEKE0Rhc2hib2FyZFRyYWZmaWNEYXkSCwoDZGF5GAEgASgJEhQKDHVwbG9hZF9ieXRlcxgCIAEoAxIWCg5kb3dubG9hZF9ieXRlcxgDIAEoAxIWCg5iaWxsYWJsZV9ieXRlcxgEIAEoAxIWCglhdmFpbGFibGUYBSABKAhIAIgBAUIMCgpfYXZhaWxhYmxlIpABChhEYXNoYm9hcmRUcmFmZmljUmFua0l0ZW0SDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhQKDHVwbG9hZF9ieXRlcxgDIAEoAxIWCg5kb3dubG9hZF9ieXRlcxgEIAEoAxIWCg5iaWxsYWJsZV9ieXRlcxgFIAEoAxISCgpkZXRhaWxfdXJsGAYgASgJIpkCChBEYXNoYm9hcmRMYXRlbmN5EhIKCmF2ZXJhZ2VfbXMYASABKAESDwoHdGFyZ2V0cxgCIAEoBRI2CgZwb2ludHMYAyADKAsyJi5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkTGF0ZW5jeVBvaW50EjoKB3JhbmtpbmcYBCADKAsyKS5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkTGF0ZW5jeVJhbmtJdGVtEkcKDmppdHRlcl9yYW5raW5nGAUgAygLMi8ua29tYXJpLmFkbWluLnYxLkRhc2hib2FyZExhdGVuY3lKaXR0ZXJSYW5rSXRlbRIUCgxqaXR0ZXJfZXJyb3IYBiABKAkSDQoFZXJyb3IYByABKAkiVQoVRGFzaGJvYXJkTGF0ZW5jeVBvaW50EigKBHRpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmF2ZXJhZ2VfbXMYAiABKAEibwoYRGFzaGJvYXJkTGF0ZW5jeVJhbmtJdGVtEgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCRISCgphdmVyYWdlX21zGAMgASgBEg8KB3Rhc2tfaWQYBCABKAQSEgoKZGV0YWlsX3VybBgFIAEoCSKcAQoeRGFzaGJvYXJkTGF0ZW5jeUppdHRlclJhbmtJdGVtEgwKBHV1aWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtwcmV2aW91c19tcxgDIAEoARISCgpjdXJyZW50X21zGAQgASgBEhAKCGRlbHRhX21zGAUgASgBEg8KB3Rhc2tfaWQYBiABKAQSEgoKZGV0YWlsX3VybBgHIAEoCSJ7ChNEYXNoYm9hcmRQYWNrZXRMb3NzEhYKDndpbmRvd19taW51dGVzGAEgASgFEj0KB3JhbmtpbmcYAiADKAsyLC5rb21hcmkuYWRtaW4udjEuRGFzaGJvYXJkUGFja2V0TG9zc1JhbmtJdGVtEg0KBWVycm9yGAMgASgJIrABChtEYXNoYm9hcmRQYWNrZXRMb3NzUmFua0l0ZW0SDAoEdXVpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3Rhc2tfaWQYAyABKAQSEQoJdGFza19uYW1lGAQgASgJEhEKCWxvc3NfcmF0ZRgFIAEoARIMCgRsb3N0GAYgASgFEg0KBXRvdGFsGAcgASgFEg0KBXZhbGlkGAggASgFEhIKCmRldGFpbF91cmwYCSABKAkq1gEKEERhc2hib2FyZFNlY3Rpb24SIQodREFTSEJPQVJEX1NFQ1RJT05fVU5TUEVDSUZJRUQQABIdChlEQVNIQk9BUkRfU0VDVElPTl9TRVJWRVJTEAESHwobREFTSEJPQVJEX1NFQ1RJT05fUkVTT1VSQ0VTEAISHQoZREFTSEJPQVJEX1NFQ1RJT05fU1RPUkFHRRADEiIKHkRBU0hCT0FSRF9TRUNUSU9OX1JFVFVSTl9ST1VURRAEEhwKGERBU0hCT0FSRF9TRUNUSU9OX0FMRVJUUxAFKrABCg5EYXNoYm9hcmRDaGFydBIfChtEQVNIQk9BUkRfQ0hBUlRfVU5TUEVDSUZJRUQQABIbChdEQVNIQk9BUkRfQ0hBUlRfVFJBRkZJQxABEhsKF0RBU0hCT0FSRF9DSEFSVF9MQVRFTkNZEAISIgoeREFTSEJPQVJEX0NIQVJUX0xBVEVOQ1lfSklUVEVSEAMSHwobREFTSEJPQVJEX0NIQVJUX1BBQ0tFVF9MT1NTEAQqkQIKEkRhc2hib2FyZEFsZXJ0S2luZBIkCiBEQVNIQk9BUkRfQUxFUlRfS0lORF9VTlNQRUNJRklFRBAAEiAKHERBU0hCT0FSRF9BTEVSVF9LSU5EX09GRkxJTkUQARIhCh1EQVNIQk9BUkRfQUxFUlRfS0lORF9SRVNPVVJDRRACEiUKIURBU0hCT0FSRF9BTEVSVF9LSU5EX0xBVEVOQ1lfTE9TUxADEiAKHERBU0hCT0FSRF9BTEVSVF9LSU5EX1RSQUZGSUMQBBIlCiFEQVNIQk9BUkRfQUxFUlRfS0lORF9SRVRVUk5fUk9VVEUQBRIgChxEQVNIQk9BUkRfQUxFUlRfS0lORF9CSUxMSU5HEAYyiAQKEERhc2hib2FyZFNlcnZpY2USdQoTR2V0RGFzaGJvYXJkU3VtbWFyeRIrLmtvbWFyaS5hZG1pbi52MS5HZXREYXNoYm9hcmRTdW1tYXJ5UmVxdWVzdBosLmtvbWFyaS5hZG1pbi52MS5HZXREYXNoYm9hcmRTdW1tYXJ5UmVzcG9uc2UiA5ACARJyChJHZXREYXNoYm9hcmRDaGFydHMSKi5rb21hcmkuYWRtaW4udjEuR2V0RGFzaGJvYXJkQ2hhcnRzUmVxdWVzdBorLmtvbWFyaS5hZG1pbi52MS5HZXREYXNoYm9hcmRDaGFydHNSZXNwb25zZSIDkAIBEoQBChhHZXREYXNoYm9hcmRUcmFmZmljVG9kYXkSMC5rb21hcmkuYWRtaW4udjEuR2V0RGFzaGJvYXJkVHJhZmZpY1RvZGF5UmVxdWVzdBoxLmtvbWFyaS5hZG1pbi52MS5HZXREYXNoYm9hcmRUcmFmZmljVG9kYXlSZXNwb25zZSIDkAIBEoEBChdMaXN0RGFzaGJvYXJkQWxlcnRJdGVtcxIvLmtvbWFyaS5hZG1pbi52MS5MaXN0RGFzaGJvYXJkQWxlcnRJdGVtc1JlcXVlc3QaMC5rb21hcmkuYWRtaW4udjEuTGlzdERhc2hib2FyZEFsZXJ0SXRlbXNSZXNwb25zZSIDkAIBQsUBChNjb20ua29tYXJpLmFkbWluLnYxQg5EYXNoYm9hcmRQcm90b1ABWkBnaXRodWIuY29tL3IxMTIzNDU2Ny9rb21hcmktcHJvdG8vZ2VuL2dvL2tvbWFyaS9hZG1pbi92MTthZG1pbnYxogIDS0FYqgIPS29tYXJpLkFkbWluLlYxygIPS29tYXJpXEFkbWluXFYx4gIbS29tYXJpXEFkbWluXFYxXEdQQk1ldGFkYXRh6gIRS29tYXJpOjpBZG1pbjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * GetDashboardSummaryRequest selects sections; an empty selection returns all of them.
@@ -97,6 +97,105 @@ export const GetDashboardChartsResponseSchema: GenMessage<GetDashboardChartsResp
   messageDesc(file_komari_admin_v1_dashboard, 3);
 
 /**
+ * @generated from message komari.admin.v1.GetDashboardTrafficTodayRequest
+ */
+export type GetDashboardTrafficTodayRequest = Message<"komari.admin.v1.GetDashboardTrafficTodayRequest"> & {
+  /**
+   * Optional node for which to return the contribution to the fleet total.
+   *
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+};
+
+/**
+ * Describes the message komari.admin.v1.GetDashboardTrafficTodayRequest.
+ * Use `create(GetDashboardTrafficTodayRequestSchema)` to create a new message.
+ */
+export const GetDashboardTrafficTodayRequestSchema: GenMessage<GetDashboardTrafficTodayRequest> = /*@__PURE__*/
+  messageDesc(file_komari_admin_v1_dashboard, 4);
+
+/**
+ * @generated from message komari.admin.v1.GetDashboardTrafficTodayResponse
+ */
+export type GetDashboardTrafficTodayResponse = Message<"komari.admin.v1.GetDashboardTrafficTodayResponse"> & {
+  /**
+   * The billing day uses Asia/Shanghai, regardless of the browser's timezone.
+   *
+   * @generated from field: string day = 1;
+   */
+  day: string;
+
+  /**
+   * @generated from field: int64 fleet_billable_bytes = 2;
+   */
+  fleetBillableBytes: bigint;
+
+  /**
+   * @generated from field: komari.admin.v1.DashboardTrafficNodeBilling node = 3;
+   */
+  node?: DashboardTrafficNodeBilling | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp read_at = 4;
+   */
+  readAt?: Timestamp | undefined;
+
+  /**
+   * The oldest available accounting watermark across the fleet, when known.
+   *
+   * @generated from field: google.protobuf.Timestamp accounting_through = 5;
+   */
+  accountingThrough?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message komari.admin.v1.GetDashboardTrafficTodayResponse.
+ * Use `create(GetDashboardTrafficTodayResponseSchema)` to create a new message.
+ */
+export const GetDashboardTrafficTodayResponseSchema: GenMessage<GetDashboardTrafficTodayResponse> = /*@__PURE__*/
+  messageDesc(file_komari_admin_v1_dashboard, 5);
+
+/**
+ * @generated from message komari.admin.v1.DashboardTrafficNodeBilling
+ */
+export type DashboardTrafficNodeBilling = Message<"komari.admin.v1.DashboardTrafficNodeBilling"> & {
+  /**
+   * @generated from field: bool included = 1;
+   */
+  included: boolean;
+
+  /**
+   * @generated from field: int64 billable_bytes = 2;
+   */
+  billableBytes: bigint;
+
+  /**
+   * Daily ledger counters before calibration and the directional billing rule.
+   *
+   * @generated from field: int64 raw_upload_bytes = 3;
+   */
+  rawUploadBytes: bigint;
+
+  /**
+   * @generated from field: int64 raw_download_bytes = 4;
+   */
+  rawDownloadBytes: bigint;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp accounting_through = 5;
+   */
+  accountingThrough?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message komari.admin.v1.DashboardTrafficNodeBilling.
+ * Use `create(DashboardTrafficNodeBillingSchema)` to create a new message.
+ */
+export const DashboardTrafficNodeBillingSchema: GenMessage<DashboardTrafficNodeBilling> = /*@__PURE__*/
+  messageDesc(file_komari_admin_v1_dashboard, 6);
+
+/**
  * @generated from message komari.admin.v1.ListDashboardAlertItemsRequest
  */
 export type ListDashboardAlertItemsRequest = Message<"komari.admin.v1.ListDashboardAlertItemsRequest"> & {
@@ -111,7 +210,7 @@ export type ListDashboardAlertItemsRequest = Message<"komari.admin.v1.ListDashbo
  * Use `create(ListDashboardAlertItemsRequestSchema)` to create a new message.
  */
 export const ListDashboardAlertItemsRequestSchema: GenMessage<ListDashboardAlertItemsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 4);
+  messageDesc(file_komari_admin_v1_dashboard, 7);
 
 /**
  * @generated from message komari.admin.v1.ListDashboardAlertItemsResponse
@@ -138,7 +237,7 @@ export type ListDashboardAlertItemsResponse = Message<"komari.admin.v1.ListDashb
  * Use `create(ListDashboardAlertItemsResponseSchema)` to create a new message.
  */
 export const ListDashboardAlertItemsResponseSchema: GenMessage<ListDashboardAlertItemsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 5);
+  messageDesc(file_komari_admin_v1_dashboard, 8);
 
 /**
  * DashboardSummary carries every requested section. Unrequested sections stay unset.
@@ -187,7 +286,7 @@ export type DashboardSummary = Message<"komari.admin.v1.DashboardSummary"> & {
  * Use `create(DashboardSummarySchema)` to create a new message.
  */
 export const DashboardSummarySchema: GenMessage<DashboardSummary> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 6);
+  messageDesc(file_komari_admin_v1_dashboard, 9);
 
 /**
  * DashboardCharts carries every requested series. Unrequested series stay unset.
@@ -221,7 +320,7 @@ export type DashboardCharts = Message<"komari.admin.v1.DashboardCharts"> & {
  * Use `create(DashboardChartsSchema)` to create a new message.
  */
 export const DashboardChartsSchema: GenMessage<DashboardCharts> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 7);
+  messageDesc(file_komari_admin_v1_dashboard, 10);
 
 /**
  * @generated from message komari.admin.v1.DashboardServers
@@ -253,7 +352,7 @@ export type DashboardServers = Message<"komari.admin.v1.DashboardServers"> & {
  * Use `create(DashboardServersSchema)` to create a new message.
  */
 export const DashboardServersSchema: GenMessage<DashboardServers> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 8);
+  messageDesc(file_komari_admin_v1_dashboard, 11);
 
 /**
  * @generated from message komari.admin.v1.DashboardOfflineNode
@@ -285,7 +384,7 @@ export type DashboardOfflineNode = Message<"komari.admin.v1.DashboardOfflineNode
  * Use `create(DashboardOfflineNodeSchema)` to create a new message.
  */
 export const DashboardOfflineNodeSchema: GenMessage<DashboardOfflineNode> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 9);
+  messageDesc(file_komari_admin_v1_dashboard, 12);
 
 /**
  * @generated from message komari.admin.v1.DashboardResources
@@ -312,7 +411,7 @@ export type DashboardResources = Message<"komari.admin.v1.DashboardResources"> &
  * Use `create(DashboardResourcesSchema)` to create a new message.
  */
 export const DashboardResourcesSchema: GenMessage<DashboardResources> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 10);
+  messageDesc(file_komari_admin_v1_dashboard, 13);
 
 /**
  * @generated from message komari.admin.v1.DashboardResourceRankItem
@@ -354,7 +453,7 @@ export type DashboardResourceRankItem = Message<"komari.admin.v1.DashboardResour
  * Use `create(DashboardResourceRankItemSchema)` to create a new message.
  */
 export const DashboardResourceRankItemSchema: GenMessage<DashboardResourceRankItem> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 11);
+  messageDesc(file_komari_admin_v1_dashboard, 14);
 
 /**
  * DashboardDatabase reports the main and monitoring stores separately; type and
@@ -394,7 +493,7 @@ export type DashboardDatabase = Message<"komari.admin.v1.DashboardDatabase"> & {
  * Use `create(DashboardDatabaseSchema)` to create a new message.
  */
 export const DashboardDatabaseSchema: GenMessage<DashboardDatabase> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 12);
+  messageDesc(file_komari_admin_v1_dashboard, 15);
 
 /**
  * @generated from message komari.admin.v1.DashboardDatabaseStore
@@ -441,7 +540,7 @@ export type DashboardDatabaseStore = Message<"komari.admin.v1.DashboardDatabaseS
  * Use `create(DashboardDatabaseStoreSchema)` to create a new message.
  */
 export const DashboardDatabaseStoreSchema: GenMessage<DashboardDatabaseStore> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 13);
+  messageDesc(file_komari_admin_v1_dashboard, 16);
 
 /**
  * @generated from message komari.admin.v1.DashboardDatabaseFiles
@@ -468,7 +567,7 @@ export type DashboardDatabaseFiles = Message<"komari.admin.v1.DashboardDatabaseF
  * Use `create(DashboardDatabaseFilesSchema)` to create a new message.
  */
 export const DashboardDatabaseFilesSchema: GenMessage<DashboardDatabaseFiles> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 14);
+  messageDesc(file_komari_admin_v1_dashboard, 17);
 
 /**
  * @generated from message komari.admin.v1.DashboardStorage
@@ -505,7 +604,7 @@ export type DashboardStorage = Message<"komari.admin.v1.DashboardStorage"> & {
  * Use `create(DashboardStorageSchema)` to create a new message.
  */
 export const DashboardStorageSchema: GenMessage<DashboardStorage> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 15);
+  messageDesc(file_komari_admin_v1_dashboard, 18);
 
 /**
  * @generated from message komari.admin.v1.DashboardReturnRoute
@@ -557,7 +656,7 @@ export type DashboardReturnRoute = Message<"komari.admin.v1.DashboardReturnRoute
  * Use `create(DashboardReturnRouteSchema)` to create a new message.
  */
 export const DashboardReturnRouteSchema: GenMessage<DashboardReturnRoute> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 16);
+  messageDesc(file_komari_admin_v1_dashboard, 19);
 
 /**
  * @generated from message komari.admin.v1.DashboardReturnRouteEvent
@@ -609,7 +708,7 @@ export type DashboardReturnRouteEvent = Message<"komari.admin.v1.DashboardReturn
  * Use `create(DashboardReturnRouteEventSchema)` to create a new message.
  */
 export const DashboardReturnRouteEventSchema: GenMessage<DashboardReturnRouteEvent> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 17);
+  messageDesc(file_komari_admin_v1_dashboard, 20);
 
 /**
  * @generated from message komari.admin.v1.DashboardAlerts
@@ -651,7 +750,7 @@ export type DashboardAlerts = Message<"komari.admin.v1.DashboardAlerts"> & {
  * Use `create(DashboardAlertsSchema)` to create a new message.
  */
 export const DashboardAlertsSchema: GenMessage<DashboardAlerts> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 18);
+  messageDesc(file_komari_admin_v1_dashboard, 21);
 
 /**
  * @generated from message komari.admin.v1.DashboardAlertSummary
@@ -688,7 +787,7 @@ export type DashboardAlertSummary = Message<"komari.admin.v1.DashboardAlertSumma
  * Use `create(DashboardAlertSummarySchema)` to create a new message.
  */
 export const DashboardAlertSummarySchema: GenMessage<DashboardAlertSummary> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 19);
+  messageDesc(file_komari_admin_v1_dashboard, 22);
 
 /**
  * DashboardAlertItem describes one affected target. kind is unset inside a
@@ -743,7 +842,7 @@ export type DashboardAlertItem = Message<"komari.admin.v1.DashboardAlertItem"> &
  * Use `create(DashboardAlertItemSchema)` to create a new message.
  */
 export const DashboardAlertItemSchema: GenMessage<DashboardAlertItem> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 20);
+  messageDesc(file_komari_admin_v1_dashboard, 23);
 
 /**
  * @generated from message komari.admin.v1.DashboardTraffic
@@ -827,7 +926,7 @@ export type DashboardTraffic = Message<"komari.admin.v1.DashboardTraffic"> & {
  * Use `create(DashboardTrafficSchema)` to create a new message.
  */
 export const DashboardTrafficSchema: GenMessage<DashboardTraffic> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 21);
+  messageDesc(file_komari_admin_v1_dashboard, 24);
 
 /**
  * DashboardTrafficBucket carries the aggregated label because intraday buckets
@@ -857,7 +956,7 @@ export type DashboardTrafficBucket = Message<"komari.admin.v1.DashboardTrafficBu
  * Use `create(DashboardTrafficBucketSchema)` to create a new message.
  */
 export const DashboardTrafficBucketSchema: GenMessage<DashboardTrafficBucket> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 22);
+  messageDesc(file_komari_admin_v1_dashboard, 25);
 
 /**
  * DashboardTrafficDay keeps day as a calendar label because billing days are
@@ -899,7 +998,7 @@ export type DashboardTrafficDay = Message<"komari.admin.v1.DashboardTrafficDay">
  * Use `create(DashboardTrafficDaySchema)` to create a new message.
  */
 export const DashboardTrafficDaySchema: GenMessage<DashboardTrafficDay> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 23);
+  messageDesc(file_komari_admin_v1_dashboard, 26);
 
 /**
  * @generated from message komari.admin.v1.DashboardTrafficRankItem
@@ -941,7 +1040,7 @@ export type DashboardTrafficRankItem = Message<"komari.admin.v1.DashboardTraffic
  * Use `create(DashboardTrafficRankItemSchema)` to create a new message.
  */
 export const DashboardTrafficRankItemSchema: GenMessage<DashboardTrafficRankItem> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 24);
+  messageDesc(file_komari_admin_v1_dashboard, 27);
 
 /**
  * @generated from message komari.admin.v1.DashboardLatency
@@ -988,7 +1087,7 @@ export type DashboardLatency = Message<"komari.admin.v1.DashboardLatency"> & {
  * Use `create(DashboardLatencySchema)` to create a new message.
  */
 export const DashboardLatencySchema: GenMessage<DashboardLatency> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 25);
+  messageDesc(file_komari_admin_v1_dashboard, 28);
 
 /**
  * @generated from message komari.admin.v1.DashboardLatencyPoint
@@ -1010,7 +1109,7 @@ export type DashboardLatencyPoint = Message<"komari.admin.v1.DashboardLatencyPoi
  * Use `create(DashboardLatencyPointSchema)` to create a new message.
  */
 export const DashboardLatencyPointSchema: GenMessage<DashboardLatencyPoint> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 26);
+  messageDesc(file_komari_admin_v1_dashboard, 29);
 
 /**
  * @generated from message komari.admin.v1.DashboardLatencyRankItem
@@ -1047,7 +1146,7 @@ export type DashboardLatencyRankItem = Message<"komari.admin.v1.DashboardLatency
  * Use `create(DashboardLatencyRankItemSchema)` to create a new message.
  */
 export const DashboardLatencyRankItemSchema: GenMessage<DashboardLatencyRankItem> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 27);
+  messageDesc(file_komari_admin_v1_dashboard, 30);
 
 /**
  * @generated from message komari.admin.v1.DashboardLatencyJitterRankItem
@@ -1094,7 +1193,7 @@ export type DashboardLatencyJitterRankItem = Message<"komari.admin.v1.DashboardL
  * Use `create(DashboardLatencyJitterRankItemSchema)` to create a new message.
  */
 export const DashboardLatencyJitterRankItemSchema: GenMessage<DashboardLatencyJitterRankItem> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 28);
+  messageDesc(file_komari_admin_v1_dashboard, 31);
 
 /**
  * @generated from message komari.admin.v1.DashboardPacketLoss
@@ -1121,7 +1220,7 @@ export type DashboardPacketLoss = Message<"komari.admin.v1.DashboardPacketLoss">
  * Use `create(DashboardPacketLossSchema)` to create a new message.
  */
 export const DashboardPacketLossSchema: GenMessage<DashboardPacketLoss> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 29);
+  messageDesc(file_komari_admin_v1_dashboard, 32);
 
 /**
  * @generated from message komari.admin.v1.DashboardPacketLossRankItem
@@ -1178,7 +1277,7 @@ export type DashboardPacketLossRankItem = Message<"komari.admin.v1.DashboardPack
  * Use `create(DashboardPacketLossRankItemSchema)` to create a new message.
  */
 export const DashboardPacketLossRankItemSchema: GenMessage<DashboardPacketLossRankItem> = /*@__PURE__*/
-  messageDesc(file_komari_admin_v1_dashboard, 30);
+  messageDesc(file_komari_admin_v1_dashboard, 33);
 
 /**
  * DashboardSection selects one independently computed summary section.
@@ -1335,6 +1434,16 @@ export const DashboardService: GenService<{
     methodKind: "unary";
     input: typeof GetDashboardChartsRequestSchema;
     output: typeof GetDashboardChartsResponseSchema;
+  },
+  /**
+   * GetDashboardTrafficToday reads just the daily billing totals, without loading chart history or trends.
+   *
+   * @generated from rpc komari.admin.v1.DashboardService.GetDashboardTrafficToday
+   */
+  getDashboardTrafficToday: {
+    methodKind: "unary";
+    input: typeof GetDashboardTrafficTodayRequestSchema;
+    output: typeof GetDashboardTrafficTodayResponseSchema;
   },
   /**
    * ListDashboardAlertItems lists the currently affected targets for one alert kind.

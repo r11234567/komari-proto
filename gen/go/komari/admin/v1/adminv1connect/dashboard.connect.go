@@ -39,6 +39,9 @@ const (
 	// DashboardServiceGetDashboardChartsProcedure is the fully-qualified name of the DashboardService's
 	// GetDashboardCharts RPC.
 	DashboardServiceGetDashboardChartsProcedure = "/komari.admin.v1.DashboardService/GetDashboardCharts"
+	// DashboardServiceGetDashboardTrafficTodayProcedure is the fully-qualified name of the
+	// DashboardService's GetDashboardTrafficToday RPC.
+	DashboardServiceGetDashboardTrafficTodayProcedure = "/komari.admin.v1.DashboardService/GetDashboardTrafficToday"
 	// DashboardServiceListDashboardAlertItemsProcedure is the fully-qualified name of the
 	// DashboardService's ListDashboardAlertItems RPC.
 	DashboardServiceListDashboardAlertItemsProcedure = "/komari.admin.v1.DashboardService/ListDashboardAlertItems"
@@ -50,6 +53,8 @@ type DashboardServiceClient interface {
 	GetDashboardSummary(context.Context, *connect.Request[v1.GetDashboardSummaryRequest]) (*connect.Response[v1.GetDashboardSummaryResponse], error)
 	// GetDashboardCharts returns the cached traffic, latency and packet loss series.
 	GetDashboardCharts(context.Context, *connect.Request[v1.GetDashboardChartsRequest]) (*connect.Response[v1.GetDashboardChartsResponse], error)
+	// GetDashboardTrafficToday reads just the daily billing totals, without loading chart history or trends.
+	GetDashboardTrafficToday(context.Context, *connect.Request[v1.GetDashboardTrafficTodayRequest]) (*connect.Response[v1.GetDashboardTrafficTodayResponse], error)
 	// ListDashboardAlertItems lists the currently affected targets for one alert kind.
 	ListDashboardAlertItems(context.Context, *connect.Request[v1.ListDashboardAlertItemsRequest]) (*connect.Response[v1.ListDashboardAlertItemsResponse], error)
 }
@@ -79,6 +84,13 @@ func NewDashboardServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		getDashboardTrafficToday: connect.NewClient[v1.GetDashboardTrafficTodayRequest, v1.GetDashboardTrafficTodayResponse](
+			httpClient,
+			baseURL+DashboardServiceGetDashboardTrafficTodayProcedure,
+			connect.WithSchema(dashboardServiceMethods.ByName("GetDashboardTrafficToday")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		listDashboardAlertItems: connect.NewClient[v1.ListDashboardAlertItemsRequest, v1.ListDashboardAlertItemsResponse](
 			httpClient,
 			baseURL+DashboardServiceListDashboardAlertItemsProcedure,
@@ -91,9 +103,10 @@ func NewDashboardServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // dashboardServiceClient implements DashboardServiceClient.
 type dashboardServiceClient struct {
-	getDashboardSummary     *connect.Client[v1.GetDashboardSummaryRequest, v1.GetDashboardSummaryResponse]
-	getDashboardCharts      *connect.Client[v1.GetDashboardChartsRequest, v1.GetDashboardChartsResponse]
-	listDashboardAlertItems *connect.Client[v1.ListDashboardAlertItemsRequest, v1.ListDashboardAlertItemsResponse]
+	getDashboardSummary      *connect.Client[v1.GetDashboardSummaryRequest, v1.GetDashboardSummaryResponse]
+	getDashboardCharts       *connect.Client[v1.GetDashboardChartsRequest, v1.GetDashboardChartsResponse]
+	getDashboardTrafficToday *connect.Client[v1.GetDashboardTrafficTodayRequest, v1.GetDashboardTrafficTodayResponse]
+	listDashboardAlertItems  *connect.Client[v1.ListDashboardAlertItemsRequest, v1.ListDashboardAlertItemsResponse]
 }
 
 // GetDashboardSummary calls komari.admin.v1.DashboardService.GetDashboardSummary.
@@ -104,6 +117,11 @@ func (c *dashboardServiceClient) GetDashboardSummary(ctx context.Context, req *c
 // GetDashboardCharts calls komari.admin.v1.DashboardService.GetDashboardCharts.
 func (c *dashboardServiceClient) GetDashboardCharts(ctx context.Context, req *connect.Request[v1.GetDashboardChartsRequest]) (*connect.Response[v1.GetDashboardChartsResponse], error) {
 	return c.getDashboardCharts.CallUnary(ctx, req)
+}
+
+// GetDashboardTrafficToday calls komari.admin.v1.DashboardService.GetDashboardTrafficToday.
+func (c *dashboardServiceClient) GetDashboardTrafficToday(ctx context.Context, req *connect.Request[v1.GetDashboardTrafficTodayRequest]) (*connect.Response[v1.GetDashboardTrafficTodayResponse], error) {
+	return c.getDashboardTrafficToday.CallUnary(ctx, req)
 }
 
 // ListDashboardAlertItems calls komari.admin.v1.DashboardService.ListDashboardAlertItems.
@@ -117,6 +135,8 @@ type DashboardServiceHandler interface {
 	GetDashboardSummary(context.Context, *connect.Request[v1.GetDashboardSummaryRequest]) (*connect.Response[v1.GetDashboardSummaryResponse], error)
 	// GetDashboardCharts returns the cached traffic, latency and packet loss series.
 	GetDashboardCharts(context.Context, *connect.Request[v1.GetDashboardChartsRequest]) (*connect.Response[v1.GetDashboardChartsResponse], error)
+	// GetDashboardTrafficToday reads just the daily billing totals, without loading chart history or trends.
+	GetDashboardTrafficToday(context.Context, *connect.Request[v1.GetDashboardTrafficTodayRequest]) (*connect.Response[v1.GetDashboardTrafficTodayResponse], error)
 	// ListDashboardAlertItems lists the currently affected targets for one alert kind.
 	ListDashboardAlertItems(context.Context, *connect.Request[v1.ListDashboardAlertItemsRequest]) (*connect.Response[v1.ListDashboardAlertItemsResponse], error)
 }
@@ -142,6 +162,13 @@ func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.Han
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	dashboardServiceGetDashboardTrafficTodayHandler := connect.NewUnaryHandler(
+		DashboardServiceGetDashboardTrafficTodayProcedure,
+		svc.GetDashboardTrafficToday,
+		connect.WithSchema(dashboardServiceMethods.ByName("GetDashboardTrafficToday")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	dashboardServiceListDashboardAlertItemsHandler := connect.NewUnaryHandler(
 		DashboardServiceListDashboardAlertItemsProcedure,
 		svc.ListDashboardAlertItems,
@@ -155,6 +182,8 @@ func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.Han
 			dashboardServiceGetDashboardSummaryHandler.ServeHTTP(w, r)
 		case DashboardServiceGetDashboardChartsProcedure:
 			dashboardServiceGetDashboardChartsHandler.ServeHTTP(w, r)
+		case DashboardServiceGetDashboardTrafficTodayProcedure:
+			dashboardServiceGetDashboardTrafficTodayHandler.ServeHTTP(w, r)
 		case DashboardServiceListDashboardAlertItemsProcedure:
 			dashboardServiceListDashboardAlertItemsHandler.ServeHTTP(w, r)
 		default:
@@ -172,6 +201,10 @@ func (UnimplementedDashboardServiceHandler) GetDashboardSummary(context.Context,
 
 func (UnimplementedDashboardServiceHandler) GetDashboardCharts(context.Context, *connect.Request[v1.GetDashboardChartsRequest]) (*connect.Response[v1.GetDashboardChartsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.admin.v1.DashboardService.GetDashboardCharts is not implemented"))
+}
+
+func (UnimplementedDashboardServiceHandler) GetDashboardTrafficToday(context.Context, *connect.Request[v1.GetDashboardTrafficTodayRequest]) (*connect.Response[v1.GetDashboardTrafficTodayResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.admin.v1.DashboardService.GetDashboardTrafficToday is not implemented"))
 }
 
 func (UnimplementedDashboardServiceHandler) ListDashboardAlertItems(context.Context, *connect.Request[v1.ListDashboardAlertItemsRequest]) (*connect.Response[v1.ListDashboardAlertItemsResponse], error) {
