@@ -171,6 +171,8 @@ message AgentCapabilities {
 message TrafficMonitoringStatus {
   TrafficMonitoringState state = 1;
   string interface_name = 2;
+  string sampler = 3;
+  string reason_code = 4;
 }
 
 enum TrafficMonitoringState {
