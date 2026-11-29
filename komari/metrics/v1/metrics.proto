@@ -139,6 +139,10 @@ message TrafficEvidenceHour {
   // Attributed bytes are bounded by the observed bytes in each direction.
   // Detector tolerances are excluded from this map.
   map<string, TrafficEvidenceBytes> attributed_services = 8;
+  // Present on submissions from a collector with a contiguous observation segment.
+  string segment_id = 9;
+  // Socket-level accounting; these totals are not subsets of interface bytes.
+  map<string, TrafficEvidenceBytes> workloads = 10;
 }
 
 // TrafficEvidenceCoverage distinguishes the collected traffic from the
@@ -155,6 +159,7 @@ message TrafficEvidenceCoverage {
   // Host address or interface IP traffic, as reported by the sampler.
   string observation_scope = 9;
   uint64 invalid_ip_bytes = 10;
+  string workload_state = 11;
 }
 
 message TrafficEvidenceIncident {
@@ -178,6 +183,18 @@ message TrafficEvidenceIncident {
   TrafficEvidenceBytes other = 18;
   // Populated only on administrator reads, relative to that account.
   bool read = 19;
+  google.protobuf.Timestamp trigger_start = 20;
+  TrafficEvidenceBytes trigger_observed = 21;
+  uint64 trigger_limit_bytes = 22;
+  TrafficEvidencePeerScope peer_scope = 23;
+}
+
+enum TrafficEvidencePeerScope {
+  TRAFFIC_EVIDENCE_PEER_SCOPE_UNSPECIFIED = 0;
+  TRAFFIC_EVIDENCE_PEER_SCOPE_NONE = 1;
+  TRAFFIC_EVIDENCE_PEER_SCOPE_INGRESS = 2;
+  TRAFFIC_EVIDENCE_PEER_SCOPE_EGRESS = 3;
+  TRAFFIC_EVIDENCE_PEER_SCOPE_BOTH = 4;
 }
 
 message SubmitTrafficEvidenceRequest {
@@ -186,12 +203,16 @@ message SubmitTrafficEvidenceRequest {
   oneof record {
     TrafficEvidenceHour hour = 2;
     TrafficEvidenceIncident incident = 3;
+    // A separate case prevents old servers from accepting a segment as an hour.
+    TrafficEvidenceHour segment = 4;
   }
 }
 
 message SubmitTrafficEvidenceResponse {
   // Indicates the sent revision was stored or already superseded.
   bool accepted = 1;
+  // A conflicting segment was not applied. Retrying the same revision cannot fix it.
+  bool segment_conflict = 2;
 }
 
 message ListTrafficEvidenceRequest {
@@ -212,12 +233,14 @@ message ListTrafficEvidenceResponse {
   uint32 incident_retention_hours = 8;
   uint32 incidents_in_72_hours = 9;
   uint32 unread_incidents_in_72_hours = 10;
+  google.protobuf.Timestamp server_time = 11;
 }
 
 message GetTrafficEvidenceOverviewRequest {}
 
 message GetTrafficEvidenceOverviewResponse {
   repeated TrafficEvidenceNode nodes = 1;
+  google.protobuf.Timestamp server_time = 2;
 }
 
 message TrafficEvidenceNode {

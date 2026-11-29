@@ -17,6 +17,10 @@ service DashboardService {
   rpc GetDashboardCharts(GetDashboardChartsRequest) returns (GetDashboardChartsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  // GetDashboardTrafficToday reads just the daily billing totals, without loading chart history or trends.
+  rpc GetDashboardTrafficToday(GetDashboardTrafficTodayRequest) returns (GetDashboardTrafficTodayResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   // ListDashboardAlertItems lists the currently affected targets for one alert kind.
   rpc ListDashboardAlertItems(ListDashboardAlertItemsRequest) returns (ListDashboardAlertItemsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
@@ -71,6 +75,30 @@ message GetDashboardChartsRequest {
 
 message GetDashboardChartsResponse {
   DashboardCharts charts = 1;
+}
+
+message GetDashboardTrafficTodayRequest {
+  // Optional node for which to return the contribution to the fleet total.
+  string agent_id = 1;
+}
+
+message GetDashboardTrafficTodayResponse {
+  // The billing day uses Asia/Shanghai, regardless of the browser's timezone.
+  string day = 1;
+  int64 fleet_billable_bytes = 2;
+  DashboardTrafficNodeBilling node = 3;
+  google.protobuf.Timestamp read_at = 4;
+  // The oldest available accounting watermark across the fleet, when known.
+  google.protobuf.Timestamp accounting_through = 5;
+}
+
+message DashboardTrafficNodeBilling {
+  bool included = 1;
+  int64 billable_bytes = 2;
+  // Daily ledger counters before calibration and the directional billing rule.
+  int64 raw_upload_bytes = 3;
+  int64 raw_download_bytes = 4;
+  google.protobuf.Timestamp accounting_through = 5;
 }
 
 message ListDashboardAlertItemsRequest {
