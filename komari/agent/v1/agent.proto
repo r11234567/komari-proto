@@ -77,6 +77,9 @@ enum AgentEventType {
   AGENT_EVENT_TYPE_CONFIG_APPLIED = 3;
   AGENT_EVENT_TYPE_CONFIG_REJECTED = 4;
   AGENT_EVENT_TYPE_CAPABILITY_CHANGED = 5;
+  // A QGA request observed by the system helper. Message is a fixed operation
+  // code (exec_requested or file_open_requested); metadata must be empty.
+  AGENT_EVENT_TYPE_QGA_OPERATION = 6;
 }
 
 // ServerEventType classifies transport-neutral server notifications.

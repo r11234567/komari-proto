@@ -33,6 +33,10 @@ encode as lowercase hexadecimal:
    `traffic_monitoring_enabled` preceded by a zero byte and followed by byte 1.
    False or absent appends nothing, preserving existing approved hashes.
 
+6. Only when qga_audit_enabled is true, append a zero byte, the UTF-8 bytes
+   `qga_audit_enabled`, then byte 1. Local permission is separately bound to
+   the enrolled node and service; reported permission does not sign a revision.
+
 The same testdata/privileged-settings-v1.json vectors apply to Go and TS. Hashing
 is explicitly independent of JSON ordering and protobuf optional-field presence.
 

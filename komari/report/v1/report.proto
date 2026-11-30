@@ -164,6 +164,8 @@ message AgentCapabilities {
   // Reports both approved permission and actual ability to start UID-0 children.
   CapabilityState root_execution = 15;
   TrafficMonitoringStatus traffic_monitoring = 16;
+  // Local administrator consent exists for this service and enrolled node.
+  bool qga_audit_authorized = 17;
 }
 
 // TrafficMonitoringStatus reports the managed collector separately from the
