@@ -470,6 +470,7 @@ message GetNodeConfigStateResponse {
   optional komari.host.v1.HostOperation host_operation = 7;
   repeated komari.host.v1.HostAction supported_host_actions = 8;
   bool traffic_monitoring_supported = 9;
+  bool qga_audit_authorized = 10;
 }
 
 // InitializeNodeConfigRequest reports the installation's already-authorized
