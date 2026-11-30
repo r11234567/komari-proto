@@ -148,6 +148,11 @@ message TrafficEvidenceHour {
   TrafficEvidenceBytes other_socket_programs = 12;
   // Empty on historical records, otherwise healthy, partial or unavailable.
   string socket_program_state = 13;
+  // Independent local socket writes; never subtracted from the interface.
+  repeated TrafficLocalExchange local_exchanges = 14;
+  uint64 other_local_exchange_bytes = 15;
+  string local_tcp_state = 16;
+  string local_unix_state = 17;
 }
 
 // TrafficEvidenceCoverage distinguishes the collected traffic from the
@@ -536,4 +541,11 @@ message TrafficSocketProgram {
   string workload = 1;
   string comm = 2;
   TrafficEvidenceBytes bytes = 3;
+}
+
+message TrafficLocalExchange {
+  string source_workload = 1;
+  string target_workload = 2;
+  string transport = 3;
+  uint64 bytes = 4;
 }
