@@ -266,6 +266,11 @@ message TrafficEvidenceNode {
   uint32 incidents_in_72_hours = 7;
   uint32 unread_incidents_in_72_hours = 8;
   bool monitoring_enabled = 9;
+  // Empty means this agent did not report the capability.
+  string socket_program_state = 10;
+  string local_tcp_state = 11;
+  string local_unix_state = 12;
+  string container_path_state = 13;
 }
 
 message MarkTrafficEvidenceReadRequest {
