@@ -29,6 +29,8 @@ enum HostAction {
   HOST_ACTION_INSTALL_RESCUE_HELPER = 2;
   HOST_ACTION_REMOVE_RESCUE_HELPER = 3;
   HOST_ACTION_ENABLE_ROOT_EXECUTION = 4;
+  // Install the bundled QGA journal helper after direct SSH/PAM approval.
+  HOST_ACTION_INSTALL_QGA_AUDIT = 5;
 }
 
 // HostOperationPhase is host progress, independent of panel approval.
