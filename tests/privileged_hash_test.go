@@ -20,6 +20,7 @@ func TestPrivilegedSettingsHashVectors(t *testing.T) {
 		Mode                     uint32  `json:"required_privilege_mode"`
 		RootExecutionAllowed     bool    `json:"root_execution_allowed"`
 		TrafficMonitoringEnabled bool    `json:"traffic_monitoring_enabled"`
+		QgaAuditEnabled          bool    `json:"qga_audit_enabled"`
 		Hash                     string  `json:"sha256"`
 	}
 	if err := json.Unmarshal(data, &vectors); err != nil {
@@ -35,6 +36,9 @@ func TestPrivilegedSettingsHashVectors(t *testing.T) {
 		}
 		if v.TrafficMonitoringEnabled {
 			payload = append(payload, "\x00traffic_monitoring_enabled\x01"...)
+		}
+		if v.QgaAuditEnabled {
+			payload = append(payload, "\x00qga_audit_enabled\x01"...)
 		}
 		hash := sha256.Sum256(payload)
 		if got := hex.EncodeToString(hash[:]); got != v.Hash {

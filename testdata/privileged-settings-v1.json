@@ -73,5 +73,19 @@
     "root_execution_allowed": true,
     "traffic_monitoring_enabled": true,
     "sha256": "9fac27079c0987ed4ef907b1fc467d5abd8aad67a05ac0d117d7a11b4d07a404"
+  },
+  {
+    "booleans": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "required_privilege_mode": 1,
+    "root_execution_allowed": true,
+    "traffic_monitoring_enabled": true,
+    "sha256": "c93c68c4caf5134bc03b445c0904b0b254aa217c6453b092cd29ff44d9a715ed",
+    "qga_audit_enabled": true
   }
 ]
