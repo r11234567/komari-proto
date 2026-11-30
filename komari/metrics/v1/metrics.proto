@@ -153,6 +153,9 @@ message TrafficEvidenceHour {
   uint64 other_local_exchange_bytes = 15;
   string local_tcp_state = 16;
   string local_unix_state = 17;
+  repeated TrafficContainerPath container_paths = 18;
+  TrafficEvidenceBytes other_container_paths = 19;
+  string container_path_state = 20;
 }
 
 // TrafficEvidenceCoverage distinguishes the collected traffic from the
@@ -548,4 +551,14 @@ message TrafficLocalExchange {
   string target_workload = 2;
   string transport = 3;
   uint64 bytes = 4;
+}
+
+// Socket accounting for a container, separate from host interface totals.
+// No IPs, image names, environment variables or command lines are persisted.
+message TrafficContainerPath {
+  string container_id = 1;
+  string display_name = 2;
+  string path = 3;
+  string peer_workload = 4;
+  TrafficEvidenceBytes bytes = 5;
 }
