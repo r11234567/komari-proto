@@ -143,6 +143,11 @@ message TrafficEvidenceHour {
   string segment_id = 9;
   // Socket-level accounting; these totals are not subsets of interface bytes.
   map<string, TrafficEvidenceBytes> workloads = 10;
+  // At most 16 named workload/program pairs per hour, across all workloads.
+  repeated TrafficSocketProgram socket_programs = 11;
+  TrafficEvidenceBytes other_socket_programs = 12;
+  // Empty on historical records, otherwise healthy, partial or unavailable.
+  string socket_program_state = 13;
 }
 
 // TrafficEvidenceCoverage distinguishes the collected traffic from the
@@ -523,4 +528,12 @@ enum MetricMigrationState {
   METRIC_MIGRATION_STATE_COMPLETED = 3;
   METRIC_MIGRATION_STATE_FAILED = 4;
   METRIC_MIGRATION_STATE_CANCELED = 5;
+}
+
+// Socket creator detail within an ambiguous workload. Counts are already part
+// of workloads, never additional interface traffic. No PID or socket address.
+message TrafficSocketProgram {
+  string workload = 1;
+  string comm = 2;
+  TrafficEvidenceBytes bytes = 3;
 }
