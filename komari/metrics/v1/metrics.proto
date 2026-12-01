@@ -156,6 +156,10 @@ message TrafficEvidenceHour {
   repeated TrafficContainerPath container_paths = 18;
   TrafficEvidenceBytes other_container_paths = 19;
   string container_path_state = 20;
+  // Present when identity coverage was measured, including zero traffic.
+  TrafficSocketProgramCoverage socket_program_coverage = 21;
+  // Counted before ranking. Absent on historical records.
+  TrafficSystemExchangeTotals system_exchange_totals = 22;
 }
 
 // TrafficEvidenceCoverage distinguishes the collected traffic from the
@@ -549,6 +553,21 @@ message TrafficSocketProgram {
   string workload = 1;
   string comm = 2;
   TrafficEvidenceBytes bytes = 3;
+}
+
+message TrafficSocketProgramCoverage {
+  TrafficEvidenceBytes identified = 1;
+  TrafficEvidenceBytes unidentified = 2;
+  uint64 lost_packets = 3;
+}
+
+message TrafficSystemExchangeTotals {
+  // Relative to the system service, counting only exchanges with other workloads.
+  TrafficEvidenceBytes external = 1;
+  // Writes between two system services, counted once per direction of writing.
+  uint64 internal_bytes = 2;
+  // Some observations predate these counters or were not measured.
+  bool incomplete = 3;
 }
 
 message TrafficLocalExchange {
