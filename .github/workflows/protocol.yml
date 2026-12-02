@@ -26,6 +26,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: .go-version
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+      - name: Test stable release gates
+        run: node --test scripts/ci/stable-release.test.cjs
       - name: Format, lint, breaking and generated client consistency
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
