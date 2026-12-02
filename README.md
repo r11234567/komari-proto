@@ -6,6 +6,10 @@ Consumers pin a Git commit via submodule and import the generated Go and TypeScr
 
 WebSSH and MetricsService.StreamMetrics support bidirectional streaming. Each service defines its own cancellation, deadlines, acknowledgments and error lifecycle. Removed fields reserve their original names/numbers, and transport compatibility cannot bypass authorization or application errors.
 
-Start a stable release train from [Publish stable Proto](.github/workflows/publish-stable.yml) on `main`, using a new `vMAJOR.MINOR.PATCH` tag and the full reviewed SHA. After the release becomes `latest`, update consumers to the commit resolved from that tag. See the [four-repository release order](https://github.com/r11234567/komari/blob/main/docs/development/release.md).
+Add a changelog section for the new tag and squash merge with the subject
+`chore(release): vMAJOR.MINOR.PATCH`. [Publish stable Proto](.github/workflows/publish-stable.yml)
+runs automatically after CI passes on that commit on `main`. After it becomes
+`latest`, update consumers to the commit resolved from that tag. See the
+[four-repository release order](https://github.com/r11234567/komari/blob/main/docs/development/release.md).
 
 The [stable releases](https://github.com/r11234567/komari-proto/releases) provide `contracts.tar.gz` with the protocol sources and generated clients. Verify the archive against `SHA256SUMS` before using it.
