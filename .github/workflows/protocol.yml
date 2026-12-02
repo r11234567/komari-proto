@@ -30,7 +30,7 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Test stable release gates
-        run: node --test scripts/ci/stable-release.test.cjs
+        run: node --test scripts/ci/stable-release.test.cjs scripts/ci/release-intent.test.cjs
       - name: Format, lint, breaking and generated client consistency
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
