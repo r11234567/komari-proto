@@ -1,0 +1,47 @@
+name: Release / Publish stable protocol
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New stable tag (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+      source_sha:
+        description: Reviewed main commit (full SHA)
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: stable-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+      - name: Verify, package and publish exact contracts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo 'Dispatch stable releases from main.' >&2; exit 1; }
+          [[ "$TAG" == v* && "$(git rev-parse HEAD)" == "$SOURCE_SHA" ]]
+          node scripts/ci/stable-release.cjs main komari-proto "$SOURCE_SHA" protocol.yml
+          node scripts/ci/stable-release.cjs new-version komari-proto "$TAG"
+          git archive --format=tar "$SOURCE_SHA" komari gen buf.yaml buf.gen.yaml go.mod go.sum package.json | gzip -n > contracts.tar.gz
+          sha256sum contracts.tar.gz > SHA256SUMS
+          printf 'Source: `%s`\n\nGo and TypeScript contracts. Consumers lock this tag to its commit SHA.\n' "$SOURCE_SHA" > notes.md
+          gh release create "$TAG" contracts.tar.gz SHA256SUMS --draft --target "$SOURCE_SHA" --title "$TAG" --notes-file notes.md
+          node scripts/ci/stable-release.cjs main komari-proto "$SOURCE_SHA" protocol.yml
+          node scripts/ci/stable-release.cjs draft komari-proto "$SOURCE_SHA" "$TAG" contracts.tar.gz SHA256SUMS
+          gh release edit "$TAG" --draft=false --latest
+          test "$(node scripts/ci/stable-release.cjs latest komari-proto "$SOURCE_SHA" contracts.tar.gz SHA256SUMS)" = "$TAG"
