@@ -1,6 +1,6 @@
 # Komari Proto
 
-Canonical Connect and Protocol Buffers contracts for this fork's panel, Agent and Web. [Documentation](docs/README.md) · [Compatibility](docs/contracts/compatibility.md) · [Validation and baselines](docs/development/testing.md).
+Canonical Connect and Protocol Buffers contracts for this fork's panel, Agent and Web. [Documentation](docs/README.md) · [Compatibility](docs/contracts/compatibility.md) · [Validation and baselines](docs/development/testing.md) · [Changelog](CHANGELOG.md).
 
 Consumers pin a Git commit via submodule and import the generated Go and TypeScript clients under `gen/`. Initialize recursively before building. To change a contract, edit the source under [komari](komari), then run Buf 1.57.0 format, lint, both breaking checks and generate; commit the generated changes with the source change. Do not edit generated files manually.
 
