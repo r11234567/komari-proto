@@ -5,6 +5,7 @@ const { basename } = require('node:path');
 const repositories = new Set(['komari-proto', 'komari-agent', 'komari-web', 'komari']);
 const revisionPattern = /^[a-f0-9]{40}$/;
 const stablePattern = /^(?:v)?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const releaseFields = '{id, tag_name, target_commitish, draft, prerelease}';
 
 function versionParts(tag) {
   const match = stablePattern.exec(tag);
@@ -19,8 +20,10 @@ function newer(tag, previous) {
   return index !== -1 && nextParts[index] > priorParts[index];
 }
 
-function api(path) {
-  return JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8' }));
+function api(path, projection) {
+  // Filter in gh before transferring stdout to Node. Full response pages
+  // include release notes, asset metadata and commit data we never inspect.
+  return JSON.parse(execFileSync('gh', ['api', path, '--jq', projection], { encoding: 'utf8' }));
 }
 
 function root(repo) {
@@ -31,7 +34,7 @@ function root(repo) {
 function releaseAssets(repo, release, request) {
   const result = [];
   for (let page = 1; page <= 10; page++) {
-    const assets = request(`${root(repo)}/releases/${release.id}/assets?per_page=100&page=${page}`);
+    const assets = request(`${root(repo)}/releases/${release.id}/assets?per_page=100&page=${page}`, 'map({name, state, size})');
     result.push(...assets);
     if (assets.length < 100) return result;
   }
@@ -40,10 +43,10 @@ function releaseAssets(repo, release, request) {
 
 function latest(repo, expected, assets = [], request = api) {
   if (!revisionPattern.test(expected)) throw new Error(`Invalid pin in ${repo}: ${expected}`);
-  const release = request(`${root(repo)}/releases/latest`);
+  const release = request(`${root(repo)}/releases/latest`, releaseFields);
   versionParts(release.tag_name);
   if (release.prerelease !== false || release.draft !== false) throw new Error(`${repo} latest is not public and stable`);
-  const actual = request(`${root(repo)}/commits/${encodeURIComponent(release.tag_name)}`).sha;
+  const actual = request(`${root(repo)}/commits/${encodeURIComponent(release.tag_name)}`, '{sha}').sha;
   if (actual !== expected) throw new Error(`${repo} latest ${release.tag_name} resolves to ${actual}, pin is ${expected}`);
   const uploaded = assets.length ? releaseAssets(repo, release, request) : [];
   for (const name of assets) {
@@ -56,12 +59,15 @@ function latest(repo, expected, assets = [], request = api) {
 
 function requireMain(repo, sha, workflows, request = api) {
   if (!revisionPattern.test(sha)) throw new Error('Release source must be an exact SHA');
-  if (request(`${root(repo)}/git/ref/heads/main`).object.sha !== sha) throw new Error(`${repo} main changed; review the new release candidate`);
+  if (request(`${root(repo)}/git/ref/heads/main`, '{object: {sha: .object.sha}}').object.sha !== sha) throw new Error(`${repo} main changed; review the new release candidate`);
   for (const workflow of workflows) {
     let run;
     for (let page = 1; page <= 10; page++) {
       // GitHub's head_sha filter can omit a valid main push, including CodeQL.
-      const { workflow_runs: runs } = request(`${root(repo)}/actions/workflows/${workflow}/runs?per_page=100&page=${page}`);
+      const { workflow_runs: runs } = request(
+        `${root(repo)}/actions/workflows/${workflow}/runs?per_page=100&page=${page}`,
+        '{workflow_runs: (.workflow_runs | map({head_sha, head_branch, event, id, run_attempt, status, conclusion}))}'
+      );
       run = runs.filter((r) => r.head_sha === sha && r.head_branch === 'main' && r.event === 'push')
         .sort((a, b) => b.id - a.id || b.run_attempt - a.run_attempt)[0];
       if (run || runs.length < 100) break;
@@ -72,9 +78,9 @@ function requireMain(repo, sha, workflows, request = api) {
 
 function requireNewVersion(repo, tag, request = api) {
   versionParts(tag);
-  const releases = request(`${root(repo)}/releases?per_page=100`);
+  const releases = request(`${root(repo)}/releases?per_page=100`, `map(${releaseFields})`);
   if (releases.some((r) => r.tag_name === tag)) throw new Error(`${repo} ${tag} already has a release; inspect any failed draft before retrying`);
-  if (request(`${root(repo)}/git/matching-refs/tags/${encodeURIComponent(tag)}`).some((r) => r.ref === `refs/tags/${tag}`)) {
+  if (request(`${root(repo)}/git/matching-refs/tags/${encodeURIComponent(tag)}`, 'map({ref})').some((r) => r.ref === `refs/tags/${tag}`)) {
     throw new Error(`${repo} ${tag} already has a tag; release tags are immutable`);
   }
   const stable = releases.filter((r) => !r.draft && !r.prerelease && stablePattern.test(r.tag_name));
@@ -84,12 +90,12 @@ function requireNewVersion(repo, tag, request = api) {
 function requireDraft(repo, sha, tag, files, request = api) {
   if (!revisionPattern.test(sha)) throw new Error('Release source must be an exact SHA');
   versionParts(tag);
-  const release = request(`${root(repo)}/releases?per_page=100`).find((r) => r.tag_name === tag);
+  const release = request(`${root(repo)}/releases?per_page=100`, `map(${releaseFields})`).find((r) => r.tag_name === tag);
   if (release?.draft !== true || release.prerelease !== false || release.target_commitish !== sha) {
     throw new Error(`${repo} ${tag} is not a stable draft targeting ${sha}`);
   }
-  const refs = request(`${root(repo)}/git/matching-refs/tags/${encodeURIComponent(tag)}`);
-  if (refs.some((r) => r.ref === `refs/tags/${tag}`) && request(`${root(repo)}/commits/${encodeURIComponent(tag)}`).sha !== sha) {
+  const refs = request(`${root(repo)}/git/matching-refs/tags/${encodeURIComponent(tag)}`, 'map({ref})');
+  if (refs.some((r) => r.ref === `refs/tags/${tag}`) && request(`${root(repo)}/commits/${encodeURIComponent(tag)}`, '{sha}').sha !== sha) {
     throw new Error(`${repo} ${tag} already resolves to a different commit`);
   }
   const expected = new Map(files.map((file) => [basename(file), statSync(file).size]));
