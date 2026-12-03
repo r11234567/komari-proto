@@ -22,6 +22,7 @@ enum PluginTask {
   PLUGIN_TASK_UNSPECIFIED = 0;
   PLUGIN_TASK_CPU_STEAL_SAMPLE = 1;
   PLUGIN_TASK_IPQA_READ_SNAPSHOT = 2;
+  PLUGIN_TASK_MEDIA_UNLOCK_PROBE = 3;
 }
 
 enum Availability {
@@ -88,12 +89,20 @@ message PluginLease {
   oneof parameters {
     CpuStealSampleRequest cpu_steal_sample = 8;
     IpqaReadSnapshotRequest ipqa_read_snapshot = 9;
+    MediaUnlockProbeRequest media_unlock_probe = 10;
   }
 }
 
 message CpuStealSampleRequest {}
 
 message IpqaReadSnapshotRequest {}
+
+message MediaUnlockProbeRequest {
+  // 0 uses both families, 4 or 6 selects a single family.
+  uint32 ip_mode = 1;
+  // Canonical MediaUnlockTest groups from 0 (Global) to 11 (AI).
+  repeated uint32 groups = 2;
+}
 
 message PluginCancellation {
   // The entire lease is included to bind cancellation to the exact assignment.
@@ -111,6 +120,29 @@ message IpqaReadSnapshotResult {
   string snapshot_json = 2;
 }
 
+enum MediaUnlockStatus {
+  MEDIA_UNLOCK_STATUS_UNSPECIFIED = 0;
+  MEDIA_UNLOCK_STATUS_AVAILABLE = 1;
+  MEDIA_UNLOCK_STATUS_UNAVAILABLE = 2;
+  MEDIA_UNLOCK_STATUS_RESTRICTED = 3;
+  MEDIA_UNLOCK_STATUS_BANNED = 4;
+  MEDIA_UNLOCK_STATUS_ERROR = 5;
+}
+
+message MediaUnlockServiceResult {
+  uint32 group = 1;
+  uint32 ip_family = 2;
+  string service = 3;
+  MediaUnlockStatus status = 4;
+  string region = 5;
+  string subgroup = 6;
+}
+
+message MediaUnlockProbeResult {
+  google.protobuf.Timestamp observed_at = 1;
+  repeated MediaUnlockServiceResult services = 2;
+}
+
 message ReportPluginJobRequest {
   string agent_id = 1;
   bytes stream_challenge = 2;
@@ -120,6 +152,7 @@ message ReportPluginJobRequest {
   oneof result {
     CpuStealSampleResult cpu_steal_sample = 6;
     IpqaReadSnapshotResult ipqa_read_snapshot = 7;
+    MediaUnlockProbeResult media_unlock_probe = 8;
   }
 }
 

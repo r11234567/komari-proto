@@ -26,6 +26,7 @@ type Task struct {
 	parameters protoreflect.FieldNumber
 	result     protoreflect.FieldNumber
 	validate   func(proto.Message) bool
+	checkParameters func(proto.Message) bool
 }
 
 var tasks = [...]Task{
@@ -33,6 +34,9 @@ var tasks = [...]Task{
 		ResultKey: "sample", Timeout: 15 * time.Second, parameters: 8, result: 6, validate: validCPU},
 	{ID: pluginjobv1.PluginTask_PLUGIN_TASK_IPQA_READ_SNAPSHOT, Name: "ipqa.readSnapshot", Version: 1,
 		ResultKey: "snapshot", Timeout: 15 * time.Second, parameters: 9, result: 7, validate: validIPQA},
+	{ID: pluginjobv1.PluginTask_PLUGIN_TASK_MEDIA_UNLOCK_PROBE, Name: "mediaUnlock.probe", Version: 1,
+		ResultKey: "services", Timeout: 90 * time.Second, parameters: 10, result: 8, validate: validMediaUnlock,
+		checkParameters: validMediaUnlockParameters},
 }
 
 func ByID(id pluginjobv1.PluginTask) (Task, bool) {
@@ -60,7 +64,8 @@ func (t Task) DecodeParameters(lease *pluginjobv1.PluginLease, input []byte) err
 	wire := lease.ProtoReflect()
 	field := wire.Descriptor().Fields().ByNumber(t.parameters)
 	parameters := wire.NewField(field).Message()
-	if err := protojson.Unmarshal(input, parameters.Interface()); err != nil {
+	if err := protojson.Unmarshal(input, parameters.Interface()); err != nil ||
+		(t.checkParameters != nil && !t.checkParameters(parameters.Interface())) {
 		return errors.New("invalid parameters for plugin task")
 	}
 	wire.Set(field, protoreflect.ValueOfMessage(parameters))
@@ -74,7 +79,8 @@ func (t Task) HasParameters(lease *pluginjobv1.PluginLease) bool {
 		return false
 	}
 	value := wire.Get(field).Message()
-	return value.IsValid() && len(value.GetUnknown()) == 0
+	return value.IsValid() && len(value.GetUnknown()) == 0 &&
+		(t.checkParameters == nil || t.checkParameters(value.Interface()))
 }
 
 func (t Task) SetResult(report *pluginjobv1.ReportPluginJobRequest, result proto.Message) bool {
