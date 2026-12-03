@@ -18,7 +18,7 @@
     "check:types": "tsc -p tsconfig.validation.json"
   },
   "devDependencies": {
-    "@bufbuild/protobuf": "2.10.0",
+    "@bufbuild/protobuf": "2.17.0",
     "typescript": "5.8.3"
   }
 }
