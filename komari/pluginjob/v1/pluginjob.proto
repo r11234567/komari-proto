@@ -21,6 +21,7 @@ service PluginJobService {
 enum PluginTask {
   PLUGIN_TASK_UNSPECIFIED = 0;
   PLUGIN_TASK_CPU_STEAL_SAMPLE = 1;
+  PLUGIN_TASK_IPQA_READ_SNAPSHOT = 2;
 }
 
 enum Availability {
@@ -29,6 +30,7 @@ enum Availability {
   AVAILABILITY_ROOT_REQUIRED = 2;
   AVAILABILITY_HOST_SETUP_REQUIRED = 3;
   AVAILABILITY_SANDBOX_UNAVAILABLE = 4;
+  AVAILABILITY_TASK_UNSUPPORTED = 5;
 }
 
 enum JobOutcome {
@@ -54,6 +56,7 @@ message LeasePluginJobsRequest {
   bytes stream_challenge = 2;
   Availability availability = 3;
   repeated PluginGrant grants = 4;
+  repeated PluginTask supported_tasks = 5;
 }
 
 message LeasePluginJobsResponse {
@@ -84,10 +87,13 @@ message PluginLease {
   google.protobuf.Timestamp deadline = 7;
   oneof parameters {
     CpuStealSampleRequest cpu_steal_sample = 8;
+    IpqaReadSnapshotRequest ipqa_read_snapshot = 9;
   }
 }
 
 message CpuStealSampleRequest {}
+
+message IpqaReadSnapshotRequest {}
 
 message PluginCancellation {
   // The entire lease is included to bind cancellation to the exact assignment.
@@ -100,6 +106,11 @@ message CpuStealSampleResult {
   uint64 total_ticks = 3;
 }
 
+message IpqaReadSnapshotResult {
+  google.protobuf.Timestamp observed_at = 1;
+  string snapshot_json = 2;
+}
+
 message ReportPluginJobRequest {
   string agent_id = 1;
   bytes stream_challenge = 2;
@@ -108,6 +119,7 @@ message ReportPluginJobRequest {
   JobOutcome outcome = 5;
   oneof result {
     CpuStealSampleResult cpu_steal_sample = 6;
+    IpqaReadSnapshotResult ipqa_read_snapshot = 7;
   }
 }
 
@@ -129,6 +141,14 @@ message PluginJobTarget {
   bool selected = 3;
   Availability availability = 4;
   bool locally_approved = 5;
+  repeated PluginJobTaskStatus tasks = 6;
+}
+
+message PluginJobTaskStatus {
+  string task = 1;
+  uint32 version = 2;
+  Availability availability = 3;
+  bool locally_approved = 4;
 }
 
 message SetPluginJobTargetsRequest {
