@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p ci-artifacts
           tar -czf ci-artifacts/generated-clients.tar.gz gen
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: protocol-${{ github.run_id }}-${{ github.run_attempt }}
