@@ -119,6 +119,8 @@ message Plugin {
   bool enabled = 13;
   bool running = 14;
   string last_error = 15;
+  uint32 api_version = 16;
+  bool supports_agent_jobs = 17;
 }
 
 // LocalizedText preserves either a manifest fallback string or translations.
