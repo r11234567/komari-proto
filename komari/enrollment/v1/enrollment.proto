@@ -293,6 +293,9 @@ message PendingEnrollment {
   google.protobuf.Timestamp expires_at = 7;
   // agent_id is set once the request is approved.
   string agent_id = 8;
+  // requested_agent_id is the existing node locked to a migration request.
+  string requested_agent_id = 9;
+  komari.security.v1.SignatureAlgorithm agent_key_algorithm = 10;
 }
 
 // EnrollmentCandidate is one existing machine a request may belong to.

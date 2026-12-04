@@ -3,6 +3,7 @@ package signatures
 
 import (
 	"bytes"
+	"crypto"
 	"crypto/ed25519"
 	"crypto/mldsa"
 	"errors"
@@ -37,21 +38,31 @@ func Generate(algorithm securityv1.SignatureAlgorithm) (public, private []byte, 
 }
 
 func Public(algorithm securityv1.SignatureAlgorithm, private []byte) ([]byte, error) {
+	key, public, err := ParseSigner(algorithm, private)
+	if ed, ok := key.(ed25519.PrivateKey); ok {
+		clear(ed)
+	}
+	return public, err
+}
+
+// ParseSigner expands and validates a private key once for a signing operation.
+func ParseSigner(algorithm securityv1.SignatureAlgorithm, private []byte) (crypto.Signer, []byte, error) {
 	switch algorithm {
 	case Ed25519:
 		if len(private) == ed25519.PrivateKeySize {
 			key := ed25519.NewKeyFromSeed(private[:ed25519.SeedSize])
 			if bytes.Equal(key, private) {
-				return key.Public().(ed25519.PublicKey), nil
+				return key, key.Public().(ed25519.PublicKey), nil
 			}
+			clear(key)
 		}
 	case MLDSA65:
 		key, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), private)
 		if err == nil {
-			return key.PublicKey().Bytes(), nil
+			return key, key.PublicKey().Bytes(), nil
 		}
 	}
-	return nil, ErrKey
+	return nil, nil, ErrKey
 }
 
 func PublicAlgorithm(public []byte) securityv1.SignatureAlgorithm {
@@ -67,18 +78,14 @@ func PublicAlgorithm(public []byte) securityv1.SignatureAlgorithm {
 }
 
 func Sign(algorithm securityv1.SignatureAlgorithm, private, message []byte) ([]byte, error) {
-	switch algorithm {
-	case Ed25519:
-		if len(private) == ed25519.PrivateKeySize {
-			return ed25519.Sign(private, message), nil
-		}
-	case MLDSA65:
-		key, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), private)
-		if err == nil {
-			return key.Sign(nil, message, nil)
-		}
+	key, _, err := ParseSigner(algorithm, private)
+	if err != nil {
+		return nil, err
 	}
-	return nil, ErrKey
+	if ed, ok := key.(ed25519.PrivateKey); ok {
+		defer clear(ed)
+	}
+	return key.Sign(nil, message, crypto.Hash(0))
 }
 
 func Verify(algorithm securityv1.SignatureAlgorithm, public, message, signature []byte) bool {

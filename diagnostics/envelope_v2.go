@@ -54,18 +54,27 @@ func SealV2(publicKey []byte, header Header, record []byte) ([]byte, error) {
 	return append(result, ciphertext...), nil
 }
 
-func openV2(privateKey, envelope []byte, header Header) ([]byte, error) {
+// OpenV2 opens an X-Wing envelope and rejects every other envelope version.
+func OpenV2(privateKey, envelope []byte) (Header, []byte, error) {
+	header, err := Inspect(envelope)
+	if err != nil || header.Version != PostQuantumVersion {
+		return Header{}, nil, ErrEnvelope
+	}
+	return openV2(privateKey, envelope, header)
+}
+
+func openV2(privateKey, envelope []byte, header Header) (Header, []byte, error) {
 	private, err := hpke.MLKEM768X25519().NewPrivateKey(privateKey)
 	if err != nil || sha256.Sum256(private.PublicKey().Bytes()) != header.KeyID {
-		return nil, ErrKey
+		return Header{}, nil, ErrKey
 	}
 	recipient, err := hpke.NewRecipient(envelope[headerSize:headerSize+postQuantumEncSize], private, hpke.HKDFSHA256(), hpke.AES256GCM(), []byte(postQuantumInfo))
 	if err != nil {
-		return nil, ErrEnvelope
+		return Header{}, nil, ErrEnvelope
 	}
 	record, err := recipient.Open(envelope[:headerSize], envelope[headerSize+postQuantumEncSize:])
 	if err != nil {
-		return nil, ErrEnvelope
+		return Header{}, nil, ErrEnvelope
 	}
-	return record, nil
+	return header, record, nil
 }

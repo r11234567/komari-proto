@@ -42,26 +42,37 @@ func isPQCertificate(cert *x509.Certificate) bool {
 }
 
 func LoadServerConfig(certFile, keyFile string) (*tls.Config, error) {
-	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+	cert, err := LoadServerCertificate(certFile, keyFile)
 	if err != nil {
 		return nil, err
 	}
-	for _, raw := range cert.Certificate {
-		parsed, err := x509.ParseCertificate(raw)
-		if err != nil || !isPQCertificate(parsed) {
-			return nil, errors.New("Agent TLS certificate chain must use ML-DSA-65")
-		}
-	}
-	cert.SupportedSignatureAlgorithms = []tls.SignatureScheme{tls.MLDSA65}
 	cfg := config()
-	cfg.Certificates = []tls.Certificate{cert}
+	cfg.Certificates = []tls.Certificate{*cert}
 	cfg.VerifyConnection = checkConnection
 	return cfg, nil
 }
 
+func LoadServerCertificate(certFile, keyFile string) (*tls.Certificate, error) {
+	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+	if err != nil {
+		return nil, err
+	}
+	for index, raw := range cert.Certificate {
+		parsed, err := x509.ParseCertificate(raw)
+		if err != nil || !isPQCertificate(parsed) {
+			return nil, errors.New("Agent TLS certificate chain must use ML-DSA-65")
+		}
+		if index == 0 {
+			cert.Leaf = parsed
+		}
+	}
+	cert.SupportedSignatureAlgorithms = []tls.SignatureScheme{tls.MLDSA65}
+	return &cert, nil
+}
+
 func NewClient(base *http.Client, endpoint, caFile string) (*http.Client, error) {
 	origin, err := url.Parse(endpoint)
-	if err != nil || origin.Scheme != "https" || origin.Host == "" || origin.User != nil ||
+	if err != nil || origin.Scheme != "https" || origin.Hostname() == "" || origin.User != nil ||
 		(origin.Path != "" && origin.Path != "/") || origin.RawPath != "" || origin.RawQuery != "" ||
 		origin.ForceQuery || origin.Fragment != "" {
 		return nil, errors.New("Agent TLS endpoint must be an HTTPS origin")
@@ -114,20 +125,47 @@ func NewClient(base *http.Client, endpoint, caFile string) (*http.Client, error)
 		client = *base
 	}
 	transport := &http.Transport{
-		TLSClientConfig:     cfg,
 		DialContext:         (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
 		TLSHandshakeTimeout: 10 * time.Second,
 		IdleConnTimeout:     90 * time.Second,
 		MaxIdleConnsPerHost: 4,
 	}
+	if supplied, ok := client.Transport.(*http.Transport); ok && supplied != nil {
+		transport = supplied.Clone()
+		transport.Proxy = nil
+		transport.Dial = nil
+		transport.DialTLS = nil
+		transport.DialTLSContext = nil
+		transport.TLSNextProto = nil
+		transport.TLSHandshakeTimeout = positiveTimeout(transport.TLSHandshakeTimeout, 10*time.Second)
+		transport.IdleConnTimeout = positiveTimeout(transport.IdleConnTimeout, 90*time.Second)
+	} else if client.Transport != nil {
+		return nil, errors.New("Agent TLS requires a standard HTTP transport")
+	}
+	transport.TLSClientConfig = cfg
 	protocols := new(http.Protocols)
 	protocols.SetHTTP2(true)
 	transport.Protocols = protocols
-	client.Transport = restrictedTransport{origin: origin.Host, base: transport}
+	client.Transport = restrictedTransport{origin: authority(origin), base: transport}
 	client.CheckRedirect = func(*http.Request, []*http.Request) error {
 		return errors.New("Agent TLS redirects are forbidden")
 	}
 	return &client, nil
+}
+
+func positiveTimeout(timeout, fallback time.Duration) time.Duration {
+	if timeout > 0 {
+		return timeout
+	}
+	return fallback
+}
+
+func authority(u *url.URL) string {
+	port := u.Port()
+	if port == "" {
+		port = "443"
+	}
+	return net.JoinHostPort(strings.ToLower(u.Hostname()), port)
 }
 
 type restrictedTransport struct {
@@ -136,9 +174,9 @@ type restrictedTransport struct {
 }
 
 func (t restrictedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if req.URL.Scheme != "https" || !strings.EqualFold(req.URL.Host, t.origin) || req.URL.User != nil ||
-		(req.Host != "" && !strings.EqualFold(req.Host, t.origin)) {
-		if req.Body != nil {
+	if req == nil || req.URL == nil || req.URL.Scheme != "https" || authority(req.URL) != t.origin || req.URL.User != nil ||
+		(req.Host != "" && authority(&url.URL{Host: req.Host}) != t.origin) {
+		if req != nil && req.Body != nil {
 			_ = req.Body.Close()
 		}
 		return nil, errors.New("Agent TLS request is outside the configured origin")

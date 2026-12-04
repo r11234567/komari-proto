@@ -119,12 +119,21 @@ func Open(privateKey, envelope []byte) (Header, []byte, error) {
 		return Header{}, nil, err
 	}
 	if header.Version == PostQuantumVersion {
-		record, err := openV2(privateKey, envelope, header)
-		if err != nil {
-			return Header{}, nil, err
-		}
-		return header, record, nil
+		return openV2(privateKey, envelope, header)
 	}
+	return openV1(privateKey, envelope, header)
+}
+
+// OpenV1 opens a historical envelope using an X25519 recipient key.
+func OpenV1(privateKey, envelope []byte) (Header, []byte, error) {
+	header, err := Inspect(envelope)
+	if err != nil || header.Version != Version {
+		return Header{}, nil, ErrEnvelope
+	}
+	return openV1(privateKey, envelope, header)
+}
+
+func openV1(privateKey, envelope []byte, header Header) (Header, []byte, error) {
 	private, err := kem.UnmarshalBinaryPrivateKey(privateKey)
 	if err != nil {
 		return Header{}, nil, ErrKey

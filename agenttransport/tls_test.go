@@ -1,6 +1,7 @@
 package agenttransport
 
 import (
+	"context"
 	"crypto"
 	"crypto/ed25519"
 	"crypto/mldsa"
@@ -17,6 +18,46 @@ import (
 	"testing"
 	"time"
 )
+
+func TestAgentTLSKeepsCustomDialerAndCanonicalOrigin(t *testing.T) {
+	certFile, keyFile, caFile := makeChain(t, true)
+	cfg, err := LoadServerConfig(certFile, keyFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := startTLS(t, cfg)
+	called := make(chan string, 1)
+	const endpoint = "https://127.0.0.1:443"
+	base := &http.Transport{
+		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+			called <- addr
+			return (&net.Dialer{}).DialContext(ctx, network, server.Listener.Addr().String())
+		},
+		TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12, MaxVersion: tls.VersionTLS12},
+		ResponseHeaderTimeout: time.Second,
+	}
+	client, err := NewClient(&http.Client{Transport: base}, endpoint, caFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.CloseIdleConnections()
+	res, err := client.Get("https://127.0.0.1/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if <-called != "127.0.0.1:443" || res.TLS.CurveID != tls.X25519MLKEM768 ||
+		client.Transport.(restrictedTransport).base.ResponseHeaderTimeout != time.Second ||
+		base.TLSClientConfig.MaxVersion != tls.VersionTLS12 {
+		t.Fatal("Agent TLS did not retain the dialer and response timeout while enforcing its own TLS profile")
+	}
+	if _, err := NewClient(nil, "https://:443", caFile); err == nil {
+		t.Fatal("accepted missing hostname")
+	}
+	if _, err := client.Transport.RoundTrip(&http.Request{}); err == nil {
+		t.Fatal("accepted request without URL")
+	}
+}
 
 func TestAgentTLSNegotiationAndDowngrade(t *testing.T) {
 	certFile, keyFile, caFile := makeChain(t, true)

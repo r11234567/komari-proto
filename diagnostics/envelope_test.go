@@ -129,7 +129,7 @@ func TestPostQuantumRecordAndReceipt(t *testing.T) {
 	}
 	header.KeyID = sha256.Sum256(public)
 	header.Version = PostQuantumVersion
-	got, opened, err := Open(private, sealed)
+	got, opened, err := OpenV2(private, sealed)
 	if err != nil || got != header || !bytes.Equal(payload, opened) {
 		t.Fatalf("open v2 record: %v", err)
 	}
@@ -153,5 +153,22 @@ func TestPostQuantumRecordAndReceipt(t *testing.T) {
 	}
 	if _, _, err := Open(otherKey, sealed); err == nil {
 		t.Fatal("a v1 private key opened the v2 record")
+	}
+	if _, _, err := OpenV1(private, sealed); err == nil {
+		t.Fatal("v1 decryption accepted v2 framing")
+	}
+	legacyRecipient, legacyPrivate, err := GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := Seal(legacyRecipient, header, []byte("legacy record"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := OpenV2(legacyPrivate, legacy); err == nil {
+		t.Fatal("v2 decryption accepted v1 framing")
+	}
+	if _, _, err := OpenV1(legacyPrivate, legacy); err != nil {
+		t.Fatalf("v1 decryption rejected v1 framing: %v", err)
 	}
 }
