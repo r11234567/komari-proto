@@ -69,6 +69,10 @@ message BeginEnrollmentResponse {
 
 message PollEnrollmentRequest {
   string device_code = 1;
+  // key_proof is the enrolled key's signature over the ASCII domain
+  // "komari.enrollment.poll.v2" followed by a NUL and device_code.
+  // It is required for ML-DSA enrollment and its idempotent retries.
+  bytes key_proof = 2;
 }
 
 message PollEnrollmentResponse {

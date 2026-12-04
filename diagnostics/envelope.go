@@ -11,12 +11,13 @@ import (
 )
 
 const (
-	Version          = 1
-	MaxPlaintextSize = 256 << 10
-	keySize          = 32
-	tagSize          = 16
-	headerSize       = 1 + 16 + 16 + 8 + sha256.Size
-	MaxEnvelopeSize  = headerSize + keySize + MaxPlaintextSize + tagSize
+	Version            = 1
+	PostQuantumVersion = 2
+	MaxPlaintextSize   = 256 << 10
+	keySize            = 32
+	tagSize            = 16
+	headerSize         = 1 + 16 + 16 + 8 + sha256.Size
+	MaxEnvelopeSize    = headerSize + postQuantumEncSize + MaxPlaintextSize + tagSize
 )
 
 const info = "komari.diagnostics.envelope.v1"
@@ -32,6 +33,7 @@ var (
 // Header is visible to relays and authenticated as associated data. Node and
 // Stream are opaque 16-byte identifiers. Sequence numbers start at one.
 type Header struct {
+	Version  byte
 	Node     [16]byte
 	Stream   [16]byte
 	Sequence uint64
@@ -62,7 +64,7 @@ func Seal(publicKey []byte, header Header, record []byte) ([]byte, error) {
 		return nil, ErrKey
 	}
 	header.KeyID = sha256.Sum256(publicKey)
-	associated := header.encode()
+	associated := header.encode(Version)
 	sender, err := suite.NewSender(public, []byte(info))
 	if err != nil {
 		return nil, ErrKey
@@ -84,10 +86,21 @@ func Seal(publicKey []byte, header Header, record []byte) ([]byte, error) {
 // Inspect validates the framing without decrypting. The returned metadata is
 // untrusted until the caller verifies the sending identity and opens the record.
 func Inspect(envelope []byte) (Header, error) {
-	if len(envelope) <= headerSize+keySize+tagSize || len(envelope) > MaxEnvelopeSize || envelope[0] != Version {
+	if len(envelope) < headerSize {
 		return Header{}, ErrEnvelope
 	}
-	var header Header
+	encSize := keySize
+	switch envelope[0] {
+	case Version:
+	case PostQuantumVersion:
+		encSize = postQuantumEncSize
+	default:
+		return Header{}, ErrEnvelope
+	}
+	if len(envelope) <= headerSize+encSize+tagSize || len(envelope) > headerSize+encSize+tagSize+MaxPlaintextSize {
+		return Header{}, ErrEnvelope
+	}
+	header := Header{Version: envelope[0]}
 	copy(header.Node[:], envelope[1:17])
 	copy(header.Stream[:], envelope[17:33])
 	header.Sequence = binary.BigEndian.Uint64(envelope[33:41])
@@ -104,6 +117,13 @@ func Open(privateKey, envelope []byte) (Header, []byte, error) {
 	header, err := Inspect(envelope)
 	if err != nil {
 		return Header{}, nil, err
+	}
+	if header.Version == PostQuantumVersion {
+		record, err := openV2(privateKey, envelope, header)
+		if err != nil {
+			return Header{}, nil, err
+		}
+		return header, record, nil
 	}
 	private, err := kem.UnmarshalBinaryPrivateKey(privateKey)
 	if err != nil {
@@ -132,9 +152,9 @@ func (h Header) validStream() bool {
 	return h.Node != ([16]byte{}) && h.Stream != ([16]byte{}) && h.Sequence != 0
 }
 
-func (h Header) encode() [headerSize]byte {
+func (h Header) encode(version byte) [headerSize]byte {
 	var data [headerSize]byte
-	data[0] = Version
+	data[0] = version
 	copy(data[1:17], h.Node[:])
 	copy(data[17:33], h.Stream[:])
 	binary.BigEndian.PutUint64(data[33:41], h.Sequence)
