@@ -57,6 +57,9 @@ const (
 	// PluginServiceDecidePluginPackageProcedure is the fully-qualified name of the PluginService's
 	// DecidePluginPackage RPC.
 	PluginServiceDecidePluginPackageProcedure = "/komari.plugin.v1.PluginService/DecidePluginPackage"
+	// PluginServiceSetLegacyPluginDataAccessProcedure is the fully-qualified name of the
+	// PluginService's SetLegacyPluginDataAccess RPC.
+	PluginServiceSetLegacyPluginDataAccessProcedure = "/komari.plugin.v1.PluginService/SetLegacyPluginDataAccess"
 )
 
 // PluginServiceClient is a client for the komari.plugin.v1.PluginService service.
@@ -69,6 +72,7 @@ type PluginServiceClient interface {
 	SetPluginConfiguration(context.Context, *connect.Request[v1.SetPluginConfigurationRequest]) (*connect.Response[v1.SetPluginConfigurationResponse], error)
 	ListPluginPackages(context.Context, *connect.Request[v1.ListPluginPackagesRequest]) (*connect.Response[v1.ListPluginPackagesResponse], error)
 	DecidePluginPackage(context.Context, *connect.Request[v1.DecidePluginPackageRequest]) (*connect.Response[v1.DecidePluginPackageResponse], error)
+	SetLegacyPluginDataAccess(context.Context, *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error)
 }
 
 // NewPluginServiceClient constructs a client for the komari.plugin.v1.PluginService service. By
@@ -134,19 +138,26 @@ func NewPluginServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(pluginServiceMethods.ByName("DecidePluginPackage")),
 			connect.WithClientOptions(opts...),
 		),
+		setLegacyPluginDataAccess: connect.NewClient[v1.SetLegacyPluginDataAccessRequest, v1.SetLegacyPluginDataAccessResponse](
+			httpClient,
+			baseURL+PluginServiceSetLegacyPluginDataAccessProcedure,
+			connect.WithSchema(pluginServiceMethods.ByName("SetLegacyPluginDataAccess")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // pluginServiceClient implements PluginServiceClient.
 type pluginServiceClient struct {
-	listPlugins            *connect.Client[v1.ListPluginsRequest, v1.ListPluginsResponse]
-	setPluginEnabled       *connect.Client[v1.SetPluginEnabledRequest, v1.SetPluginEnabledResponse]
-	getPluginLogs          *connect.Client[v1.GetPluginLogsRequest, v1.GetPluginLogsResponse]
-	deletePlugin           *connect.Client[v1.DeletePluginRequest, v1.DeletePluginResponse]
-	getPluginConfiguration *connect.Client[v1.GetPluginConfigurationRequest, v1.GetPluginConfigurationResponse]
-	setPluginConfiguration *connect.Client[v1.SetPluginConfigurationRequest, v1.SetPluginConfigurationResponse]
-	listPluginPackages     *connect.Client[v1.ListPluginPackagesRequest, v1.ListPluginPackagesResponse]
-	decidePluginPackage    *connect.Client[v1.DecidePluginPackageRequest, v1.DecidePluginPackageResponse]
+	listPlugins               *connect.Client[v1.ListPluginsRequest, v1.ListPluginsResponse]
+	setPluginEnabled          *connect.Client[v1.SetPluginEnabledRequest, v1.SetPluginEnabledResponse]
+	getPluginLogs             *connect.Client[v1.GetPluginLogsRequest, v1.GetPluginLogsResponse]
+	deletePlugin              *connect.Client[v1.DeletePluginRequest, v1.DeletePluginResponse]
+	getPluginConfiguration    *connect.Client[v1.GetPluginConfigurationRequest, v1.GetPluginConfigurationResponse]
+	setPluginConfiguration    *connect.Client[v1.SetPluginConfigurationRequest, v1.SetPluginConfigurationResponse]
+	listPluginPackages        *connect.Client[v1.ListPluginPackagesRequest, v1.ListPluginPackagesResponse]
+	decidePluginPackage       *connect.Client[v1.DecidePluginPackageRequest, v1.DecidePluginPackageResponse]
+	setLegacyPluginDataAccess *connect.Client[v1.SetLegacyPluginDataAccessRequest, v1.SetLegacyPluginDataAccessResponse]
 }
 
 // ListPlugins calls komari.plugin.v1.PluginService.ListPlugins.
@@ -189,6 +200,11 @@ func (c *pluginServiceClient) DecidePluginPackage(ctx context.Context, req *conn
 	return c.decidePluginPackage.CallUnary(ctx, req)
 }
 
+// SetLegacyPluginDataAccess calls komari.plugin.v1.PluginService.SetLegacyPluginDataAccess.
+func (c *pluginServiceClient) SetLegacyPluginDataAccess(ctx context.Context, req *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error) {
+	return c.setLegacyPluginDataAccess.CallUnary(ctx, req)
+}
+
 // PluginServiceHandler is an implementation of the komari.plugin.v1.PluginService service.
 type PluginServiceHandler interface {
 	ListPlugins(context.Context, *connect.Request[v1.ListPluginsRequest]) (*connect.Response[v1.ListPluginsResponse], error)
@@ -199,6 +215,7 @@ type PluginServiceHandler interface {
 	SetPluginConfiguration(context.Context, *connect.Request[v1.SetPluginConfigurationRequest]) (*connect.Response[v1.SetPluginConfigurationResponse], error)
 	ListPluginPackages(context.Context, *connect.Request[v1.ListPluginPackagesRequest]) (*connect.Response[v1.ListPluginPackagesResponse], error)
 	DecidePluginPackage(context.Context, *connect.Request[v1.DecidePluginPackageRequest]) (*connect.Response[v1.DecidePluginPackageResponse], error)
+	SetLegacyPluginDataAccess(context.Context, *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error)
 }
 
 // NewPluginServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -260,6 +277,12 @@ func NewPluginServiceHandler(svc PluginServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(pluginServiceMethods.ByName("DecidePluginPackage")),
 		connect.WithHandlerOptions(opts...),
 	)
+	pluginServiceSetLegacyPluginDataAccessHandler := connect.NewUnaryHandler(
+		PluginServiceSetLegacyPluginDataAccessProcedure,
+		svc.SetLegacyPluginDataAccess,
+		connect.WithSchema(pluginServiceMethods.ByName("SetLegacyPluginDataAccess")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/komari.plugin.v1.PluginService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PluginServiceListPluginsProcedure:
@@ -278,6 +301,8 @@ func NewPluginServiceHandler(svc PluginServiceHandler, opts ...connect.HandlerOp
 			pluginServiceListPluginPackagesHandler.ServeHTTP(w, r)
 		case PluginServiceDecidePluginPackageProcedure:
 			pluginServiceDecidePluginPackageHandler.ServeHTTP(w, r)
+		case PluginServiceSetLegacyPluginDataAccessProcedure:
+			pluginServiceSetLegacyPluginDataAccessHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -317,4 +342,8 @@ func (UnimplementedPluginServiceHandler) ListPluginPackages(context.Context, *co
 
 func (UnimplementedPluginServiceHandler) DecidePluginPackage(context.Context, *connect.Request[v1.DecidePluginPackageRequest]) (*connect.Response[v1.DecidePluginPackageResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.DecidePluginPackage is not implemented"))
+}
+
+func (UnimplementedPluginServiceHandler) SetLegacyPluginDataAccess(context.Context, *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.SetLegacyPluginDataAccess is not implemented"))
 }

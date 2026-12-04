@@ -5,8 +5,59 @@ import (
 	"testing"
 
 	pluginjobv1 "github.com/r11234567/komari-proto/gen/go/komari/pluginjob/v1"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
+
+func TestVersionedEnvelopeRejectsMixedAndUnknownPayloads(t *testing.T) {
+	task, _ := ByName("cpuSteal.sample")
+	lease := &pluginjobv1.PluginLease{Grant: &pluginjobv1.PluginGrant{TaskRef: task.Key().Ref()}}
+	if err := task.DecodeParameters(lease, []byte("{}")); err != nil {
+		t.Fatal(err)
+	}
+	data, err := proto.Marshal(lease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire := new(pluginjobv1.PluginLease)
+	if err := proto.Unmarshal(data, wire); err != nil || wire.TaskParameters == nil || !task.HasParameters(wire) {
+		t.Fatalf("empty parameters lost presence: %v", err)
+	}
+	wire.Parameters = &pluginjobv1.PluginLease_CpuStealSample{CpuStealSample: &pluginjobv1.CpuStealSampleRequest{}}
+	if task.HasParameters(wire) {
+		t.Fatal("accepted both parameter encodings")
+	}
+	wire.Parameters = nil
+	wire.TaskParameters = []byte{0x08, 1}
+	if task.HasParameters(wire) {
+		t.Fatal("accepted unknown parameter field")
+	}
+	wire.Grant.TaskRef.Version++
+	if _, ok := ByGrant(wire.Grant); ok {
+		t.Fatal("accepted unregistered task schema version")
+	}
+	report := new(pluginjobv1.ReportPluginJobRequest)
+	sample := &pluginjobv1.CpuStealSampleResult{ObservedAt: timestamppb.Now(), TotalTicks: 15, StealTicks: 1}
+	if !task.SetWireResult(report, sample, true) {
+		t.Fatal("rejected valid versioned result")
+	}
+	if parsed, ok := task.Result(report); !ok || !proto.Equal(sample, parsed) {
+		t.Fatal("result lost data during versioned round trip")
+	}
+	report.Result = &pluginjobv1.ReportPluginJobRequest_CpuStealSample{CpuStealSample: sample}
+	if _, ok := task.Result(report); ok {
+		t.Fatal("accepted both result encodings")
+	}
+	report.Result = nil
+	report.TaskResult = make([]byte, MaxResultBytes+1)
+	if _, ok := task.Result(report); ok {
+		t.Fatal("accepted oversized result")
+	}
+	if ValidJobDiagnostic(pluginjobv1.JobOutcome_JOB_OUTCOME_SUCCEEDED, pluginjobv1.JobError_JOB_ERROR_PROBE_FAILED) ||
+		ValidJobDiagnostic(pluginjobv1.JobOutcome_JOB_OUTCOME_FAILED, 99) {
+		t.Fatal("accepted invalid outcome and diagnostic")
+	}
+}
 
 func TestTaskContractsRejectWrongPayloadAndUnboundPaths(t *testing.T) {
 	cpu, _ := ByName("cpuSteal.sample")

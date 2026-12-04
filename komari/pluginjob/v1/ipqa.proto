@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package komari.pluginjob.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/r11234567/komari-proto/gen/go/komari/pluginjob/v1;pluginjobv1";
+
+message IpqaArchiveKey {
+  uint32 ip_family = 1;
+  string name = 2;
+}
+
+message IpqaAlertWindow {
+  int64 start_epoch = 1;
+  int64 end_epoch = 2;
+}
+
+message IpqaArchiveSelection {
+  repeated IpqaArchiveKey files = 1;
+}
+
+message IpqaArchiveRequest {
+  oneof operation {
+    IpqaAlertWindow alerts = 1;
+    bool list = 2;
+    IpqaArchiveSelection read = 3;
+  }
+}
+
+message IpqaAlertLine {
+  int64 epoch = 1;
+  string line = 2;
+}
+
+message IpqaAlertResults {
+  bool log_present = 1;
+  repeated IpqaAlertLine alerts = 2;
+}
+
+message IpqaArchiveEntry {
+  IpqaArchiveKey key = 1;
+  uint32 size = 2;
+  int64 modified_epoch = 3;
+  // Only returned by a read operation.
+  string json = 4;
+}
+
+message IpqaArchiveEntries {
+  repeated IpqaArchiveEntry entries = 1;
+}
+
+message IpqaArchiveResult {
+  google.protobuf.Timestamp observed_at = 1;
+  oneof operation {
+    IpqaAlertResults alerts = 2;
+    IpqaArchiveEntries list = 3;
+    IpqaArchiveEntries read = 4;
+  }
+}
