@@ -35,6 +35,17 @@ enum Availability {
   AVAILABILITY_HOST_SETUP_REQUIRED = 3;
   AVAILABILITY_SANDBOX_UNAVAILABLE = 4;
   AVAILABILITY_TASK_UNSUPPORTED = 5;
+  // The following reasons apply only to individual policy tasks in admin snapshots.
+  AVAILABILITY_PROBES_DISABLED = 6;
+  AVAILABILITY_PANEL_KEY_REQUIRED = 7;
+  AVAILABILITY_EXPORT_REQUIRED = 8;
+}
+
+enum ProbePolicyState {
+  PROBE_POLICY_STATE_UNSPECIFIED = 0;
+  PROBE_POLICY_STATE_ENABLED = 1;
+  PROBE_POLICY_STATE_DISABLED = 2;
+  PROBE_POLICY_STATE_PANEL_KEY_REQUIRED = 3;
 }
 
 enum JobOutcome {
@@ -90,6 +101,8 @@ message VersionedTaskCapabilities {
   // task ref but no local grant ID. The panel still authorizes each plugin and node.
   repeated TaskRef policy_tasks = 3;
   repeated string export_names = 4;
+  // Diagnostic only. Eligibility still requires the advertised task and exports.
+  ProbePolicyState probe_policy_state = 5;
 }
 
 message LeasePluginJobsResponse {
@@ -229,6 +242,7 @@ message PluginJobTaskStatus {
   uint32 version = 2;
   Availability availability = 3;
   bool locally_approved = 4;
+  repeated string missing_exports = 5;
 }
 
 message SetPluginJobTargetsRequest {
