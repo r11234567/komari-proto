@@ -471,6 +471,8 @@ message GetNodeConfigStateResponse {
   repeated komari.host.v1.HostAction supported_host_actions = 8;
   bool traffic_monitoring_supported = 9;
   bool qga_audit_authorized = 10;
+  // Physical installation reported during Host negotiation, if known.
+  optional bool rescue_installed = 11;
 }
 
 // InitializeNodeConfigRequest reports the installation's already-authorized
