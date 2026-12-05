@@ -87,13 +87,10 @@ func ByID(id pluginjobv1.PluginTask) (Task, bool) {
 	return Task{}, false
 }
 
+// ByName resolves the original unversioned spelling to schema version 1.
+// Callers selecting another version use ByKey.
 func ByName(name string) (Task, bool) {
-	for _, task := range tasks {
-		if task.Name == name {
-			return task, true
-		}
-	}
-	return Task{}, false
+	return ByKey(TaskKey{Name: name, Version: 1})
 }
 
 func (t Task) Key() TaskKey { return TaskKey{t.Name, t.Version} }
