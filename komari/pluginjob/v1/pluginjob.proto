@@ -1,0 +1,256 @@
+syntax = "proto3";
+
+package komari.pluginjob.v1;
+
+import "google/protobuf/timestamp.proto";
+import "komari/common/v1/common.proto";
+import "komari/security/v1/security.proto";
+
+option go_package = "github.com/r11234567/komari-proto/gen/go/komari/pluginjob/v1;pluginjobv1";
+
+// PluginJobService transports bounded plugin probes on a dedicated Agent connection.
+service PluginJobService {
+  rpc LeasePluginJobs(LeasePluginJobsRequest) returns (stream LeasePluginJobsResponse);
+  rpc ReportPluginJob(ReportPluginJobRequest) returns (ReportPluginJobResponse);
+  rpc GetPluginJobTargets(GetPluginJobTargetsRequest) returns (GetPluginJobTargetsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc WatchPluginJobTargets(WatchPluginJobTargetsRequest) returns (stream WatchPluginJobTargetsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc SetPluginJobTargets(SetPluginJobTargetsRequest) returns (SetPluginJobTargetsResponse);
+}
+
+enum PluginTask {
+  PLUGIN_TASK_UNSPECIFIED = 0;
+  PLUGIN_TASK_CPU_STEAL_SAMPLE = 1;
+  PLUGIN_TASK_IPQA_READ_SNAPSHOT = 2;
+  PLUGIN_TASK_MEDIA_UNLOCK_PROBE = 3;
+}
+
+enum Availability {
+  AVAILABILITY_UNSPECIFIED = 0;
+  AVAILABILITY_READY = 1;
+  AVAILABILITY_ROOT_REQUIRED = 2;
+  AVAILABILITY_HOST_SETUP_REQUIRED = 3;
+  AVAILABILITY_SANDBOX_UNAVAILABLE = 4;
+  AVAILABILITY_TASK_UNSUPPORTED = 5;
+  // The following reasons apply only to individual policy tasks in admin snapshots.
+  AVAILABILITY_PROBES_DISABLED = 6;
+  AVAILABILITY_PANEL_KEY_REQUIRED = 7;
+  AVAILABILITY_EXPORT_REQUIRED = 8;
+}
+
+enum ProbePolicyState {
+  PROBE_POLICY_STATE_UNSPECIFIED = 0;
+  PROBE_POLICY_STATE_ENABLED = 1;
+  PROBE_POLICY_STATE_DISABLED = 2;
+  PROBE_POLICY_STATE_PANEL_KEY_REQUIRED = 3;
+}
+
+enum JobOutcome {
+  JOB_OUTCOME_UNSPECIFIED = 0;
+  JOB_OUTCOME_SUCCEEDED = 1;
+  JOB_OUTCOME_DENIED = 2;
+  JOB_OUTCOME_FAILED = 3;
+  JOB_OUTCOME_CANCELLED = 4;
+  JOB_OUTCOME_EXPIRED = 5;
+}
+
+// Stable diagnostics. Reports never carry command output or host errors here.
+enum JobError {
+  JOB_ERROR_UNSPECIFIED = 0;
+  JOB_ERROR_LOCAL_APPROVAL_REQUIRED = 1;
+  JOB_ERROR_TASK_UNSUPPORTED = 2;
+  JOB_ERROR_PROBE_FAILED = 3;
+  JOB_ERROR_INVALID_RESULT = 4;
+  JOB_ERROR_CANCELLED = 5;
+  JOB_ERROR_DEADLINE_EXCEEDED = 6;
+}
+
+// Identifies a task's parameter and result schemas within the trusted registry.
+message TaskRef {
+  string name = 1;
+  uint32 version = 2;
+}
+
+message PluginGrant {
+  string plugin_id = 1;
+  string package_sha256 = 2;
+  PluginTask task = 3;
+  // A fresh identifier for each local approval. Revocation invalidates this ID.
+  string grant_id = 4;
+  TaskRef task_ref = 5;
+}
+
+message LeasePluginJobsRequest {
+  string agent_id = 1;
+  // A freshly generated challenge for this stream, included in each signed frame.
+  bytes stream_challenge = 2;
+  Availability availability = 3;
+  repeated PluginGrant grants = 4;
+  repeated PluginTask supported_tasks = 5;
+  // Presence advertises versioned envelope support, even with no ready tasks.
+  VersionedTaskCapabilities versioned = 6;
+}
+
+message VersionedTaskCapabilities {
+  repeated TaskRef supported_tasks = 1;
+  repeated PluginGrant grants = 2;
+  // Agent-local operations enabled by capability policy. These leases carry a
+  // task ref but no local grant ID. The panel still authorizes each plugin and node.
+  repeated TaskRef policy_tasks = 3;
+  repeated string export_names = 4;
+  // Diagnostic only. Eligibility still requires the advertised task and exports.
+  ProbePolicyState probe_policy_state = 5;
+}
+
+message LeasePluginJobsResponse {
+  oneof frame {
+    SignedPluginLease lease = 1;
+    SignedPluginCancellation cancellation = 2;
+    bool heartbeat = 3;
+  }
+}
+
+message SignedPluginLease {
+  PluginLease lease = 1;
+  komari.security.v1.SignedEnvelope envelope = 2;
+}
+
+message SignedPluginCancellation {
+  PluginCancellation cancellation = 1;
+  komari.security.v1.SignedEnvelope envelope = 2;
+}
+
+message PluginLease {
+  string agent_id = 1;
+  bytes stream_challenge = 2;
+  string job_id = 3;
+  string lease_id = 4;
+  PluginGrant grant = 5;
+  uint64 runtime_generation = 6;
+  google.protobuf.Timestamp deadline = 7;
+  oneof parameters {
+    CpuStealSampleRequest cpu_steal_sample = 8;
+    IpqaReadSnapshotRequest ipqa_read_snapshot = 9;
+    MediaUnlockProbeRequest media_unlock_probe = 10;
+  }
+  // Bounded task-specific protobuf bytes. The grant supplies the schema and
+  // applicable size limit. A lease uses either these bytes or one legacy parameter.
+  optional bytes task_parameters = 11;
+}
+
+message CpuStealSampleRequest {}
+
+message IpqaReadSnapshotRequest {}
+
+message MediaUnlockProbeRequest {
+  // 0 uses both families, 4 or 6 selects a single family.
+  uint32 ip_mode = 1;
+  // Canonical MediaUnlockTest groups from 0 (Global) to 11 (AI).
+  repeated uint32 groups = 2;
+}
+
+message PluginCancellation {
+  // The entire lease is included to bind cancellation to the exact assignment.
+  PluginLease lease = 1;
+}
+
+message CpuStealSampleResult {
+  google.protobuf.Timestamp observed_at = 1;
+  uint64 steal_ticks = 2;
+  uint64 total_ticks = 3;
+}
+
+message IpqaReadSnapshotResult {
+  google.protobuf.Timestamp observed_at = 1;
+  string snapshot_json = 2;
+}
+
+enum MediaUnlockStatus {
+  MEDIA_UNLOCK_STATUS_UNSPECIFIED = 0;
+  MEDIA_UNLOCK_STATUS_AVAILABLE = 1;
+  MEDIA_UNLOCK_STATUS_UNAVAILABLE = 2;
+  MEDIA_UNLOCK_STATUS_RESTRICTED = 3;
+  MEDIA_UNLOCK_STATUS_BANNED = 4;
+  MEDIA_UNLOCK_STATUS_ERROR = 5;
+}
+
+message MediaUnlockServiceResult {
+  uint32 group = 1;
+  uint32 ip_family = 2;
+  string service = 3;
+  MediaUnlockStatus status = 4;
+  string region = 5;
+  string subgroup = 6;
+}
+
+message MediaUnlockProbeResult {
+  google.protobuf.Timestamp observed_at = 1;
+  repeated MediaUnlockServiceResult services = 2;
+}
+
+message ReportPluginJobRequest {
+  string agent_id = 1;
+  bytes stream_challenge = 2;
+  string job_id = 3;
+  string lease_id = 4;
+  JobOutcome outcome = 5;
+  oneof result {
+    CpuStealSampleResult cpu_steal_sample = 6;
+    IpqaReadSnapshotResult ipqa_read_snapshot = 7;
+    MediaUnlockProbeResult media_unlock_probe = 8;
+  }
+  // A successful versioned lease returns only task-specific protobuf bytes.
+  // The receiver enforces the registered result schema and its size limit.
+  optional bytes task_result = 9;
+  JobError error = 10;
+}
+
+message ReportPluginJobResponse {}
+
+message GetPluginJobTargetsRequest {
+  string plugin_id = 1;
+}
+
+message WatchPluginJobTargetsRequest {
+  string plugin_id = 1;
+}
+
+message WatchPluginJobTargetsResponse {
+  GetPluginJobTargetsResponse snapshot = 1;
+}
+
+message GetPluginJobTargetsResponse {
+  string package_sha256 = 1;
+  repeated PluginJobTarget targets = 2;
+  uint64 revision = 3;
+}
+
+message PluginJobTarget {
+  string agent_id = 1;
+  string name = 2;
+  bool selected = 3;
+  Availability availability = 4;
+  bool locally_approved = 5;
+  repeated PluginJobTaskStatus tasks = 6;
+}
+
+message PluginJobTaskStatus {
+  string task = 1;
+  uint32 version = 2;
+  Availability availability = 3;
+  bool locally_approved = 4;
+  repeated string missing_exports = 5;
+}
+
+message SetPluginJobTargetsRequest {
+  string plugin_id = 1;
+  string package_sha256 = 2;
+  repeated string agent_ids = 3;
+  uint64 expected_revision = 4;
+  komari.common.v1.TwoFactorProof two_factor = 5;
+}
+
+message SetPluginJobTargetsResponse {}

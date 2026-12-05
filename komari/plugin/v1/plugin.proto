@@ -25,6 +25,7 @@ service PluginService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   rpc DecidePluginPackage(DecidePluginPackageRequest) returns (DecidePluginPackageResponse);
+  rpc SetLegacyPluginDataAccess(SetLegacyPluginDataAccessRequest) returns (SetLegacyPluginDataAccessResponse);
 }
 
 message ListPluginPackagesRequest {}
@@ -44,7 +45,23 @@ message PluginPackage {
   bool revoked = 8;
   string status = 9;
   string current_digest = 10;
+  LegacyPluginDataAccess legacy_data_access = 11;
 }
+
+message LegacyPluginDataAccess {
+  bool private_monitoring = 1;
+  bool public_addresses = 2;
+  uint64 revision = 3;
+}
+
+message SetLegacyPluginDataAccessRequest {
+  string short_name = 1;
+  string digest = 2;
+  LegacyPluginDataAccess access = 3;
+  komari.common.v1.TwoFactorProof two_factor = 4;
+}
+
+message SetLegacyPluginDataAccessResponse {}
 
 message DecidePluginPackageRequest {
   string short_name = 1;
@@ -119,6 +136,8 @@ message Plugin {
   bool enabled = 13;
   bool running = 14;
   string last_error = 15;
+  uint32 api_version = 16;
+  bool supports_agent_jobs = 17;
 }
 
 // LocalizedText preserves either a manifest fallback string or translations.

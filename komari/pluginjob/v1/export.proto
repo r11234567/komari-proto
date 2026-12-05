@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package komari.pluginjob.v1;
+
+option go_package = "github.com/r11234567/komari-proto/gen/go/komari/pluginjob/v1;pluginjobv1";
+
+message ExportReadRequest {
+  string export_name = 1;
+  string relative_path = 2;
+}
+
+message ExportReadResult {
+  bytes contents = 1;
+  bool truncated = 2;
+  string error = 3;
+}
