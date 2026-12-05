@@ -42,6 +42,10 @@ type Task struct {
 	Version   uint32
 	ResultKey string
 	Timeout   time.Duration
+	// Local policy controls this task at the capability level.
+	PolicyTask     bool
+	parameterLimit int
+	resultLimit    int
 
 	parameters      protoreflect.FieldNumber
 	result          protoreflect.FieldNumber
@@ -53,6 +57,24 @@ type Task struct {
 }
 
 var tasks = [...]Task{
+	{Name: "export.read", Version: 1, ResultKey: "response", Timeout: 10 * time.Second, PolicyTask: true,
+		validate: validExportReadResult, checkParameters: validExportReadRequest,
+		newParameters: func() proto.Message { return &pluginjobv1.ExportReadRequest{} },
+		newResult:     func() proto.Message { return &pluginjobv1.ExportReadResult{} }},
+	{Name: "tcp.probe", Version: 1, ResultKey: "response", Timeout: 12 * time.Second, PolicyTask: true,
+		validate: validTCPProbeResult, checkParameters: validTCPProbeRequest,
+		newParameters: func() proto.Message { return &pluginjobv1.TcpProbeRequest{} },
+		newResult:     func() proto.Message { return &pluginjobv1.TcpProbeResult{} }},
+	{Name: "proc.sample", Version: 1, ResultKey: "sample", Timeout: 15 * time.Second, PolicyTask: true,
+		validate:        validCPU,
+		checkParameters: func(value proto.Message) bool { return value.(*pluginjobv1.ProcSampleRequest).GetMetric() == "cpu" },
+		newParameters:   func() proto.Message { return &pluginjobv1.ProcSampleRequest{} },
+		newResult:       func() proto.Message { return &pluginjobv1.CpuStealSampleResult{} }},
+	{Name: "http.probe", Version: 1, ResultKey: "response", Timeout: 35 * time.Second, PolicyTask: true,
+		parameterLimit: MaxHTTPParameters, resultLimit: MaxHTTPResult,
+		validate: validHTTPProbeResult, checkParameters: validHTTPProbeRequest, matchResult: matchHTTPProbe,
+		newParameters: func() proto.Message { return &pluginjobv1.HttpProbeRequest{} },
+		newResult:     func() proto.Message { return &pluginjobv1.HttpProbeResult{} }},
 	{ID: pluginjobv1.PluginTask_PLUGIN_TASK_CPU_STEAL_SAMPLE, Name: "cpuSteal.sample", Version: 1,
 		ResultKey: "sample", Timeout: 15 * time.Second, parameters: 8, result: 6, validate: validCPU,
 		newParameters: func() proto.Message { return &pluginjobv1.CpuStealSampleRequest{} },
@@ -116,7 +138,7 @@ func ByGrant(grant *pluginjobv1.PluginGrant) (Task, bool) {
 }
 
 func (t Task) DecodeParameters(lease *pluginjobv1.PluginLease, input []byte) error {
-	if len(input) > MaxParameterBytes {
+	if len(input) > t.ParameterLimit() {
 		return errors.New("plugin task parameters exceed the size limit")
 	}
 	parameters := t.newParameters()
@@ -126,7 +148,7 @@ func (t Task) DecodeParameters(lease *pluginjobv1.PluginLease, input []byte) err
 	}
 	if lease.GetGrant().GetTaskRef() != nil {
 		data, err := proto.MarshalOptions{Deterministic: true}.Marshal(parameters)
-		if err != nil || len(data) > MaxParameterBytes {
+		if err != nil || len(data) > t.ParameterLimit() {
 			return errors.New("plugin task parameters exceed the wire limit")
 		}
 		lease.Parameters, lease.TaskParameters = nil, append([]byte{}, data...)
@@ -149,7 +171,7 @@ func (t Task) HasParameters(lease *pluginjobv1.PluginLease) bool {
 
 func (t Task) Parameters(lease *pluginjobv1.PluginLease) (proto.Message, bool) {
 	if lease.GetGrant().GetTaskRef() != nil {
-		if lease.Parameters != nil || lease.TaskParameters == nil || len(lease.TaskParameters) > MaxParameterBytes {
+		if lease.Parameters != nil || lease.TaskParameters == nil || len(lease.TaskParameters) > t.ParameterLimit() {
 			return nil, false
 		}
 		value := t.newParameters()
@@ -168,6 +190,20 @@ func (t Task) Parameters(lease *pluginjobv1.PluginLease) (proto.Message, bool) {
 	return value.Interface(), valuesKnown(value) && (t.checkParameters == nil || t.checkParameters(value.Interface()))
 }
 
+func (t Task) ParameterLimit() int {
+	if t.parameterLimit != 0 {
+		return t.parameterLimit
+	}
+	return MaxParameterBytes
+}
+
+func (t Task) ResultLimit() int {
+	if t.resultLimit != 0 {
+		return t.resultLimit
+	}
+	return MaxResultBytes
+}
+
 func (t Task) SetResult(report *pluginjobv1.ReportPluginJobRequest, result proto.Message) bool {
 	return t.SetWireResult(report, result, false)
 }
@@ -179,7 +215,7 @@ func (t Task) SetWireResult(report *pluginjobv1.ReportPluginJobRequest, result p
 	}
 	if versioned {
 		data, err := proto.MarshalOptions{Deterministic: true}.Marshal(result)
-		if err != nil || len(data) > MaxResultBytes {
+		if err != nil || len(data) > t.ResultLimit() {
 			return false
 		}
 		report.Result, report.TaskResult = nil, append([]byte{}, data...)
@@ -201,7 +237,7 @@ func (t Task) Result(report *pluginjobv1.ReportPluginJobRequest) (proto.Message,
 		return nil, false
 	}
 	if report.TaskResult != nil {
-		if report.Result != nil || len(report.TaskResult) > MaxResultBytes {
+		if report.Result != nil || len(report.TaskResult) > t.ResultLimit() {
 			return nil, false
 		}
 		value := t.newResult()

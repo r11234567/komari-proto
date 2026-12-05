@@ -42,6 +42,9 @@ const (
 	// PluginJobServiceGetPluginJobTargetsProcedure is the fully-qualified name of the
 	// PluginJobService's GetPluginJobTargets RPC.
 	PluginJobServiceGetPluginJobTargetsProcedure = "/komari.pluginjob.v1.PluginJobService/GetPluginJobTargets"
+	// PluginJobServiceWatchPluginJobTargetsProcedure is the fully-qualified name of the
+	// PluginJobService's WatchPluginJobTargets RPC.
+	PluginJobServiceWatchPluginJobTargetsProcedure = "/komari.pluginjob.v1.PluginJobService/WatchPluginJobTargets"
 	// PluginJobServiceSetPluginJobTargetsProcedure is the fully-qualified name of the
 	// PluginJobService's SetPluginJobTargets RPC.
 	PluginJobServiceSetPluginJobTargetsProcedure = "/komari.pluginjob.v1.PluginJobService/SetPluginJobTargets"
@@ -52,6 +55,7 @@ type PluginJobServiceClient interface {
 	LeasePluginJobs(context.Context, *connect.Request[v1.LeasePluginJobsRequest]) (*connect.ServerStreamForClient[v1.LeasePluginJobsResponse], error)
 	ReportPluginJob(context.Context, *connect.Request[v1.ReportPluginJobRequest]) (*connect.Response[v1.ReportPluginJobResponse], error)
 	GetPluginJobTargets(context.Context, *connect.Request[v1.GetPluginJobTargetsRequest]) (*connect.Response[v1.GetPluginJobTargetsResponse], error)
+	WatchPluginJobTargets(context.Context, *connect.Request[v1.WatchPluginJobTargetsRequest]) (*connect.ServerStreamForClient[v1.WatchPluginJobTargetsResponse], error)
 	SetPluginJobTargets(context.Context, *connect.Request[v1.SetPluginJobTargetsRequest]) (*connect.Response[v1.SetPluginJobTargetsResponse], error)
 }
 
@@ -85,6 +89,13 @@ func NewPluginJobServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		watchPluginJobTargets: connect.NewClient[v1.WatchPluginJobTargetsRequest, v1.WatchPluginJobTargetsResponse](
+			httpClient,
+			baseURL+PluginJobServiceWatchPluginJobTargetsProcedure,
+			connect.WithSchema(pluginJobServiceMethods.ByName("WatchPluginJobTargets")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		setPluginJobTargets: connect.NewClient[v1.SetPluginJobTargetsRequest, v1.SetPluginJobTargetsResponse](
 			httpClient,
 			baseURL+PluginJobServiceSetPluginJobTargetsProcedure,
@@ -96,10 +107,11 @@ func NewPluginJobServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // pluginJobServiceClient implements PluginJobServiceClient.
 type pluginJobServiceClient struct {
-	leasePluginJobs     *connect.Client[v1.LeasePluginJobsRequest, v1.LeasePluginJobsResponse]
-	reportPluginJob     *connect.Client[v1.ReportPluginJobRequest, v1.ReportPluginJobResponse]
-	getPluginJobTargets *connect.Client[v1.GetPluginJobTargetsRequest, v1.GetPluginJobTargetsResponse]
-	setPluginJobTargets *connect.Client[v1.SetPluginJobTargetsRequest, v1.SetPluginJobTargetsResponse]
+	leasePluginJobs       *connect.Client[v1.LeasePluginJobsRequest, v1.LeasePluginJobsResponse]
+	reportPluginJob       *connect.Client[v1.ReportPluginJobRequest, v1.ReportPluginJobResponse]
+	getPluginJobTargets   *connect.Client[v1.GetPluginJobTargetsRequest, v1.GetPluginJobTargetsResponse]
+	watchPluginJobTargets *connect.Client[v1.WatchPluginJobTargetsRequest, v1.WatchPluginJobTargetsResponse]
+	setPluginJobTargets   *connect.Client[v1.SetPluginJobTargetsRequest, v1.SetPluginJobTargetsResponse]
 }
 
 // LeasePluginJobs calls komari.pluginjob.v1.PluginJobService.LeasePluginJobs.
@@ -117,6 +129,11 @@ func (c *pluginJobServiceClient) GetPluginJobTargets(ctx context.Context, req *c
 	return c.getPluginJobTargets.CallUnary(ctx, req)
 }
 
+// WatchPluginJobTargets calls komari.pluginjob.v1.PluginJobService.WatchPluginJobTargets.
+func (c *pluginJobServiceClient) WatchPluginJobTargets(ctx context.Context, req *connect.Request[v1.WatchPluginJobTargetsRequest]) (*connect.ServerStreamForClient[v1.WatchPluginJobTargetsResponse], error) {
+	return c.watchPluginJobTargets.CallServerStream(ctx, req)
+}
+
 // SetPluginJobTargets calls komari.pluginjob.v1.PluginJobService.SetPluginJobTargets.
 func (c *pluginJobServiceClient) SetPluginJobTargets(ctx context.Context, req *connect.Request[v1.SetPluginJobTargetsRequest]) (*connect.Response[v1.SetPluginJobTargetsResponse], error) {
 	return c.setPluginJobTargets.CallUnary(ctx, req)
@@ -127,6 +144,7 @@ type PluginJobServiceHandler interface {
 	LeasePluginJobs(context.Context, *connect.Request[v1.LeasePluginJobsRequest], *connect.ServerStream[v1.LeasePluginJobsResponse]) error
 	ReportPluginJob(context.Context, *connect.Request[v1.ReportPluginJobRequest]) (*connect.Response[v1.ReportPluginJobResponse], error)
 	GetPluginJobTargets(context.Context, *connect.Request[v1.GetPluginJobTargetsRequest]) (*connect.Response[v1.GetPluginJobTargetsResponse], error)
+	WatchPluginJobTargets(context.Context, *connect.Request[v1.WatchPluginJobTargetsRequest], *connect.ServerStream[v1.WatchPluginJobTargetsResponse]) error
 	SetPluginJobTargets(context.Context, *connect.Request[v1.SetPluginJobTargetsRequest]) (*connect.Response[v1.SetPluginJobTargetsResponse], error)
 }
 
@@ -156,6 +174,13 @@ func NewPluginJobServiceHandler(svc PluginJobServiceHandler, opts ...connect.Han
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	pluginJobServiceWatchPluginJobTargetsHandler := connect.NewServerStreamHandler(
+		PluginJobServiceWatchPluginJobTargetsProcedure,
+		svc.WatchPluginJobTargets,
+		connect.WithSchema(pluginJobServiceMethods.ByName("WatchPluginJobTargets")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	pluginJobServiceSetPluginJobTargetsHandler := connect.NewUnaryHandler(
 		PluginJobServiceSetPluginJobTargetsProcedure,
 		svc.SetPluginJobTargets,
@@ -170,6 +195,8 @@ func NewPluginJobServiceHandler(svc PluginJobServiceHandler, opts ...connect.Han
 			pluginJobServiceReportPluginJobHandler.ServeHTTP(w, r)
 		case PluginJobServiceGetPluginJobTargetsProcedure:
 			pluginJobServiceGetPluginJobTargetsHandler.ServeHTTP(w, r)
+		case PluginJobServiceWatchPluginJobTargetsProcedure:
+			pluginJobServiceWatchPluginJobTargetsHandler.ServeHTTP(w, r)
 		case PluginJobServiceSetPluginJobTargetsProcedure:
 			pluginJobServiceSetPluginJobTargetsHandler.ServeHTTP(w, r)
 		default:
@@ -191,6 +218,10 @@ func (UnimplementedPluginJobServiceHandler) ReportPluginJob(context.Context, *co
 
 func (UnimplementedPluginJobServiceHandler) GetPluginJobTargets(context.Context, *connect.Request[v1.GetPluginJobTargetsRequest]) (*connect.Response[v1.GetPluginJobTargetsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.pluginjob.v1.PluginJobService.GetPluginJobTargets is not implemented"))
+}
+
+func (UnimplementedPluginJobServiceHandler) WatchPluginJobTargets(context.Context, *connect.Request[v1.WatchPluginJobTargetsRequest], *connect.ServerStream[v1.WatchPluginJobTargetsResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("komari.pluginjob.v1.PluginJobService.WatchPluginJobTargets is not implemented"))
 }
 
 func (UnimplementedPluginJobServiceHandler) SetPluginJobTargets(context.Context, *connect.Request[v1.SetPluginJobTargetsRequest]) (*connect.Response[v1.SetPluginJobTargetsResponse], error) {

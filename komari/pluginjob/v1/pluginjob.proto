@@ -15,6 +15,9 @@ service PluginJobService {
   rpc GetPluginJobTargets(GetPluginJobTargetsRequest) returns (GetPluginJobTargetsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  rpc WatchPluginJobTargets(WatchPluginJobTargetsRequest) returns (stream WatchPluginJobTargetsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   rpc SetPluginJobTargets(SetPluginJobTargetsRequest) returns (SetPluginJobTargetsResponse);
 }
 
@@ -83,6 +86,10 @@ message LeasePluginJobsRequest {
 message VersionedTaskCapabilities {
   repeated TaskRef supported_tasks = 1;
   repeated PluginGrant grants = 2;
+  // Agent-local operations enabled by capability policy. These leases carry a
+  // task ref but no local grant ID. The panel still authorizes each plugin and node.
+  repeated TaskRef policy_tasks = 3;
+  repeated string export_names = 4;
 }
 
 message LeasePluginJobsResponse {
@@ -116,8 +123,8 @@ message PluginLease {
     IpqaReadSnapshotRequest ipqa_read_snapshot = 9;
     MediaUnlockProbeRequest media_unlock_probe = 10;
   }
-  // Task-specific protobuf bytes, maximum 4096 bytes. The grant supplies the
-  // schema identity. A lease uses either these bytes or one legacy parameter.
+  // Bounded task-specific protobuf bytes. The grant supplies the schema and
+  // applicable size limit. A lease uses either these bytes or one legacy parameter.
   optional bytes task_parameters = 11;
 }
 
@@ -183,7 +190,7 @@ message ReportPluginJobRequest {
     MediaUnlockProbeResult media_unlock_probe = 8;
   }
   // A successful versioned lease returns only task-specific protobuf bytes.
-  // The receiver enforces a 64 KiB maximum and the registered result schema.
+  // The receiver enforces the registered result schema and its size limit.
   optional bytes task_result = 9;
   JobError error = 10;
 }
@@ -192,6 +199,14 @@ message ReportPluginJobResponse {}
 
 message GetPluginJobTargetsRequest {
   string plugin_id = 1;
+}
+
+message WatchPluginJobTargetsRequest {
+  string plugin_id = 1;
+}
+
+message WatchPluginJobTargetsResponse {
+  GetPluginJobTargetsResponse snapshot = 1;
 }
 
 message GetPluginJobTargetsResponse {

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package komari.pluginjob.v1;
+
+option go_package = "github.com/r11234567/komari-proto/gen/go/komari/pluginjob/v1;pluginjobv1";
+
+message TcpProbeRequest {
+  string host = 1;
+  uint32 port = 2;
+  uint32 ip_family = 3;
+}
+
+message TcpProbeResult {
+  bool reachable = 1;
+  uint32 latency_ms = 2;
+  string error = 3;
+}
