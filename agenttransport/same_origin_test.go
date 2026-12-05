@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -129,6 +130,31 @@ func TestReusableSessionAndProxyMediaType(t *testing.T) {
 	group.Wait()
 	if got := handshakes.Load(); got != 1 {
 		t.Fatalf("handshakes = %d, want 1", got)
+	}
+}
+
+func TestFetchPanelKey(t *testing.T) {
+	key, _, err := signatures.Generate(signatures.MLDSA65)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != PanelKeyPath || r.Header.Get("Cf-Access-Client-Id") != "access-id" || r.Header.Get("Authorization") != "" {
+			t.Errorf("unexpected key request: %s %v", r.URL, r.Header)
+		}
+		_, _ = io.WriteString(w, base64.StdEncoding.EncodeToString(key))
+	}))
+	defer server.Close()
+	digest := sha256.Sum256(key)
+	access := http.Header{"Authorization": {"secret"}}
+	access.Set("Cf-Access-Client-Id", "access-id")
+	pin, err := FetchPanelKey(t.Context(), server.Client(), server.URL, hex.EncodeToString(digest[:]), access)
+	if err != nil || !bytes.Equal(pin, key) {
+		t.Fatalf("key import failed: %v", err)
+	}
+	digest[0] ^= 1
+	if _, err := FetchPanelKey(t.Context(), server.Client(), server.URL, hex.EncodeToString(digest[:]), access); err == nil {
+		t.Fatal("accepted an incorrect panel fingerprint")
 	}
 }
 

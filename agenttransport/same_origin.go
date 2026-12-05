@@ -6,6 +6,7 @@ import (
 	"crypto/hpke"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -21,7 +22,10 @@ import (
 	"github.com/r11234567/komari-proto/signatures"
 )
 
-const PinFileEnv = "KOMARI_AGENT_PQ_PIN_FILE"
+const (
+	PinFileEnv   = "KOMARI_AGENT_PQ_PIN_FILE"
+	PanelKeyPath = "/api/agent-pq/public-key"
+)
 
 type requestMetadata struct {
 	Header        http.Header
@@ -64,10 +68,6 @@ type clientSession struct {
 // NewSameOriginClient keeps the existing HTTPS transport and protects the RPC
 // or transfer inside its original HTTP method, path and streaming carrier.
 func NewSameOriginClient(base *http.Client, endpoint, pinFile string, access http.Header) (*http.Client, error) {
-	origin, err := CanonicalOrigin(endpoint)
-	if err != nil {
-		return nil, err
-	}
 	if pinFile == "" {
 		return nil, errors.New("an independently verified ML-DSA-65 panel pin file is required")
 	}
@@ -76,9 +76,75 @@ func NewSameOriginClient(base *http.Client, endpoint, pinFile string, access htt
 		return nil, err
 	}
 	pin, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(encoded)))
-	if err != nil || signatures.PublicAlgorithm(pin) != signatures.MLDSA65 {
+	if err != nil {
 		return nil, errors.New("invalid ML-DSA-65 transport public key")
 	}
+	return NewSameOriginClientWithKey(base, endpoint, pin, access)
+}
+
+// NewSameOriginClientWithKey accepts a public key verified by the caller.
+func NewSameOriginClientWithKey(base *http.Client, endpoint string, pin []byte, access http.Header) (*http.Client, error) {
+	origin, err := CanonicalOrigin(endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if signatures.PublicAlgorithm(pin) != signatures.MLDSA65 {
+		return nil, errors.New("invalid ML-DSA-65 transport public key")
+	}
+	client, err := verifiedHTTPSClient(base)
+	if err != nil {
+		return nil, err
+	}
+	client.Transport = &protectedTransport{base: client.Transport, origin: origin, pin: bytes.Clone(pin), access: accessHeaders(access)}
+	return client, nil
+}
+
+// FetchPanelKey imports an ML-DSA-65 key from the expected HTTPS origin.
+// The fingerprint must come from the authenticated administrator.
+func FetchPanelKey(ctx context.Context, base *http.Client, endpoint, fingerprint string, access http.Header) ([]byte, error) {
+	digest, err := hex.DecodeString(strings.TrimSpace(fingerprint))
+	if err != nil || len(digest) != sha256.Size {
+		return nil, errors.New("enter the complete 64-character SHA-256 panel fingerprint")
+	}
+	origin, err := CanonicalOrigin(endpoint)
+	if err != nil {
+		return nil, err
+	}
+	client, err := verifiedHTTPSClient(base)
+	if err != nil {
+		return nil, err
+	}
+	defer client.CloseIdleConnections()
+	ctx, cancel := context.WithTimeout(ctx, handshakeTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, origin+PanelKeyPath+"?sha256="+hex.EncodeToString(digest), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = accessHeaders(access)
+	req.Header.Set("Cache-Control", "no-store")
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, errors.New("panel public key is unavailable at this HTTPS address")
+	}
+	const limit = 4096
+	encoded, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil || len(encoded) > limit {
+		return nil, ErrAuthentication
+	}
+	pin, err := base64.StdEncoding.Strict().DecodeString(strings.TrimSpace(string(encoded)))
+	actual := sha256.Sum256(pin)
+	if err != nil || !bytes.Equal(actual[:], digest) || signatures.PublicAlgorithm(pin) != signatures.MLDSA65 {
+		return nil, errors.New("panel public key does not match the verified SHA-256 fingerprint")
+	}
+	return pin, nil
+}
+
+func verifiedHTTPSClient(base *http.Client) (*http.Client, error) {
 	client := http.Client{}
 	if base != nil {
 		client = *base
@@ -100,7 +166,7 @@ func NewSameOriginClient(base *http.Client, endpoint, pinFile string, access htt
 		transport.TLSClientConfig.ServerName = ""
 	}
 	transport.DisableCompression = true
-	client.Transport = &protectedTransport{base: transport, origin: origin, pin: pin, access: accessHeaders(access)}
+	client.Transport = transport
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return ErrAuthentication }
 	return &client, nil
 }
