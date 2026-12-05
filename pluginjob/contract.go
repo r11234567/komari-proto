@@ -256,6 +256,9 @@ func valuesKnown(value protoreflect.Message) bool {
 }
 
 func ValidJobDiagnostic(outcome pluginjobv1.JobOutcome, code pluginjobv1.JobError) bool {
+	if outcome == pluginjobv1.JobOutcome_JOB_OUTCOME_UNSPECIFIED {
+		return false
+	}
 	switch code {
 	case pluginjobv1.JobError_JOB_ERROR_UNSPECIFIED:
 		return true // legacy agents and panel-generated outcomes

@@ -131,7 +131,7 @@ func matchIPQAArchive(parameters, response proto.Message) bool {
 		return result.GetList() != nil
 	case *pluginjobv1.IpqaArchiveRequest_Read:
 		read := result.GetRead()
-		if read == nil || len(read.Entries) != len(op.Read.Files) {
+		if read == nil || len(read.Entries) > len(op.Read.Files) {
 			return false
 		}
 		return !slices.ContainsFunc(read.Entries, func(entry *pluginjobv1.IpqaArchiveEntry) bool {

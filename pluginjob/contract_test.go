@@ -54,8 +54,26 @@ func TestVersionedEnvelopeRejectsMixedAndUnknownPayloads(t *testing.T) {
 		t.Fatal("accepted oversized result")
 	}
 	if ValidJobDiagnostic(pluginjobv1.JobOutcome_JOB_OUTCOME_SUCCEEDED, pluginjobv1.JobError_JOB_ERROR_PROBE_FAILED) ||
+		ValidJobDiagnostic(pluginjobv1.JobOutcome_JOB_OUTCOME_UNSPECIFIED, pluginjobv1.JobError_JOB_ERROR_UNSPECIFIED) ||
 		ValidJobDiagnostic(pluginjobv1.JobOutcome_JOB_OUTCOME_FAILED, 99) {
 		t.Fatal("accepted invalid outcome and diagnostic")
+	}
+}
+
+func TestIPQAArchiveReadAcceptsOnlyRequestedSubset(t *testing.T) {
+	name := &pluginjobv1.IpqaArchiveKey{IpFamily: 4, Name: "2026-12-01_010000.json"}
+	other := &pluginjobv1.IpqaArchiveKey{IpFamily: 6, Name: name.Name}
+	request := &pluginjobv1.IpqaArchiveRequest{Operation: &pluginjobv1.IpqaArchiveRequest_Read{
+		Read: &pluginjobv1.IpqaArchiveSelection{Files: []*pluginjobv1.IpqaArchiveKey{name}},
+	}}
+	read := &pluginjobv1.IpqaArchiveEntries{}
+	result := &pluginjobv1.IpqaArchiveResult{Operation: &pluginjobv1.IpqaArchiveResult_Read{Read: read}}
+	if !matchIPQAArchive(request, result) {
+		t.Fatal("a rotated archive should be omitted from the result")
+	}
+	read.Entries = []*pluginjobv1.IpqaArchiveEntry{{Key: other}}
+	if matchIPQAArchive(request, result) {
+		t.Fatal("accepted an unrelated archive")
 	}
 }
 
