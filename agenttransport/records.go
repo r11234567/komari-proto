@@ -3,6 +3,8 @@ package agenttransport
 import (
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hkdf"
+	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"io"
@@ -11,6 +13,7 @@ import (
 
 const (
 	recordSize          = 32 << 10
+	recordsPerKey       = 1 << 16
 	dataRecord     byte = 1
 	metadataRecord byte = 2
 	endRecord      byte = 3
@@ -20,25 +23,43 @@ var errRecord = errors.New("invalid protected Agent record")
 
 type recordCipher struct {
 	aead     cipher.AEAD
+	key      [32]byte
 	sequence uint64
+	limit    uint64
 }
 
 func newRecordCipher(key []byte) (*recordCipher, error) {
+	c := &recordCipher{limit: recordsPerKey}
+	copy(c.key[:], key)
+	return c, c.installKey(c.key[:])
+}
+
+func (c *recordCipher) installKey(key []byte) error {
 	block, err := aes.NewCipher(key)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	aead, err := cipher.NewGCM(block)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &recordCipher{aead: aead}, nil
+	c.aead = aead
+	return nil
 }
 
 func (c *recordCipher) nonce() ([12]byte, error) {
 	var nonce [12]byte
-	if c.sequence >= 1<<24 {
-		return nonce, errRecord
+	if c.sequence >= c.limit {
+		next, err := hkdf.Expand(sha256.New, c.key[:], profile+"/record-rekey", len(c.key))
+		if err != nil {
+			return nonce, err
+		}
+		defer clear(next)
+		copy(c.key[:], next)
+		if err := c.installKey(c.key[:]); err != nil {
+			return nonce, err
+		}
+		c.sequence = 0
 	}
 	binary.BigEndian.PutUint64(nonce[4:], c.sequence)
 	c.sequence++
@@ -159,6 +180,10 @@ func (b *openedBody) Read(p []byte) (int, error) {
 		}
 		switch kind {
 		case dataRecord:
+			if len(data) == 0 {
+				b.readErr = errRecord
+				return 0, b.readErr
+			}
 			b.pending = data
 		case endRecord:
 			if len(data) != 0 {

@@ -2,11 +2,12 @@ package agenttransport
 
 import (
 	"bytes"
-	"crypto/hpke"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -14,46 +15,51 @@ import (
 const (
 	protectedGETHeader = "X-Komari-PQ-Get"
 	maxProtectedUnary  = 8 << 20
+	maxBootstrapBody   = 16 << 10
 )
 
 var transportHeaders = []string{"Connection", "Transfer-Encoding", "Upgrade", "Keep-Alive", "Proxy-Authenticate", "Proxy-Authorization"}
 
-// ServeProtected unwraps one exchange before passing the request to existing
-// authorization and business handlers. The outer proxy sees its original
-// method, path and protocol content type, plus encrypted records.
-func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, handler http.Handler) {
+type RequestPolicy struct {
+	// Bootstrap requests authenticate their complete body within a small limit.
+	Bootstrap bool
+	// Streaming allows the handler to consume records after its own authorization.
+	Streaming bool
+}
+
+// ServeProtected authenticates the session metadata and unwraps records before
+// passing control to the existing authorization and business handlers.
+func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, handler http.Handler, policy RequestPolicy) {
 	w.Header().Set("Cache-Control", "no-store, no-transform")
-	id, enc := r.Header.Get(ProtectedHeader), r.Header.Get(EncapsulationHeader)
-	if len(id) != 32 || len(enc) != base64.RawURLEncoding.EncodedLen(1120) {
+	id := r.Header.Get(ProtectedHeader)
+	seq, err := strconv.ParseUint(r.Header.Get(sequenceHeader), 10, 64)
+	if HasOrigin(r.Header) || len(id) != 32 || err != nil || seq == 0 || seq > maxRequestSequence {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	pending, ok := s.take(id)
-	if !ok {
-		w.WriteHeader(http.StatusUnauthorized)
+	item, root, status := s.lookup(id)
+	if status != 0 {
+		if status == http.StatusUnauthorized {
+			w.Header().Set(sessionMissingHeader, "1")
+		}
+		w.WriteHeader(status)
 		return
 	}
-	decoded, err := base64.RawURLEncoding.DecodeString(enc)
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-	recipient, err := hpke.NewRecipient(decoded, pending.key, hpke.HKDFSHA256(), hpke.ExportOnly(), infoForRequest(pending.info, r))
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-	receive, send, err := exchangeCiphers(recipient)
+	defer clear(root[:])
+	receive, send, err := sessionCiphers(root[:], id, seq, r)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	controller := http.NewResponseController(w)
-	_ = controller.SetReadDeadline(time.Now().Add(exchangeLifetime))
+	_ = controller.SetReadDeadline(time.Now().Add(handshakeTimeout))
 	defer func() { _ = controller.SetReadDeadline(time.Time{}) }()
 	source := r.Body
+	if source == nil {
+		source = http.NoBody
+	}
 	if raw := r.Header.Get(protectedGETHeader); raw != "" {
-		if r.Method != http.MethodGet || r.ContentLength > 0 || len(raw) > 12<<10 || !emptyBody(r.Body) {
+		if r.Method != http.MethodGet || r.ContentLength != 0 || len(raw) > 12<<10 {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -64,14 +70,45 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 		}
 		source = io.NopCloser(bytes.NewReader(data))
 	}
+	select {
+	case s.requestIntros <- struct{}{}:
+	default:
+		w.WriteHeader(http.StatusTooManyRequests)
+		return
+	}
 	kind, data, err := receive.open(source)
+	<-s.requestIntros
 	var meta requestMetadata
 	if err != nil || kind != metadataRecord || decodeMetadata(data, &meta) != nil || meta.ContentLength < -1 ||
-		meta.Header.Get("Content-Type") != r.Header.Get("Content-Type") || meta.Header.Get("Origin") != "" {
+		mediaType(meta.Header.Get("Content-Type")) != mediaType(r.Header.Get("Content-Type")) || HasOrigin(meta.Header) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	r = r.Clone(r.Context())
+	agent, fresh := s.recordRequest(id, item, seq)
+	if !fresh {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if !policy.Bootstrap && !policy.Streaming && meta.HasBody && meta.ContentLength < 0 {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if policy.Bootstrap && (meta.ContentLength < 0 || meta.ContentLength > maxBootstrapBody) ||
+		!policy.Streaming && meta.ContentLength > maxProtectedUnary {
+		w.WriteHeader(http.StatusRequestEntityTooLarge)
+		return
+	}
+	if policy.Bootstrap {
+		select {
+		case s.guestBodies <- struct{}{}:
+			defer func() { <-s.guestBodies }()
+		default:
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+	}
+	ctx := context.WithValue(r.Context(), sessionContextKey{}, sessionContext{server: s, id: id, item: item})
+	r = r.Clone(context.WithValue(ctx, sessionAgentKey{}, agent))
 	proxy := r.Header
 	r.Header = meta.Header
 	if r.Header == nil {
@@ -91,10 +128,12 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 	for _, key := range transportHeaders {
 		r.Header.Del(key)
 	}
-	r.Body = &openedBody{source: source, cipher: receive}
+	opened := &openedBody{source: source, cipher: receive}
+	r.Body = opened
 	r.ContentLength = meta.ContentLength
 	r.TransferEncoding = nil
-	if r.ProtoMajor == 1 && meta.ContentLength < 0 && strings.HasPrefix(r.Header.Get("Content-Type"), "application/connect+") {
+	contentType := mediaType(r.Header.Get("Content-Type"))
+	if r.ProtoMajor == 1 && policy.Streaming && meta.ContentLength < 0 && strings.HasPrefix(contentType, "application/connect+") {
 		// The inner Connect handler can respond while the HTTP/1 client
 		// request is still arriving. HTTP/2 already permits this.
 		if err := http.NewResponseController(w).EnableFullDuplex(); err != nil {
@@ -109,13 +148,12 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 		}
 		r.Body = http.NoBody
 	}
-	// A complete, known-length RPC must authenticate its end before the
-	// handler can apply mutations, even if its decoder stops after one frame.
-	if meta.HasBody && meta.ContentLength >= 0 && !strings.HasPrefix(r.URL.Path, "/api/clients/transfer/") {
-		if meta.ContentLength > maxProtectedUnary {
-			w.WriteHeader(http.StatusRequestEntityTooLarge)
-			return
-		}
+	if meta.HasBody && !policy.Bootstrap && !policy.Streaming {
+		r.Body = &sizedBody{ReadCloser: opened, left: meta.ContentLength}
+	}
+	// Pre-authentication enrollment needs at most a small, complete message.
+	// Other unary bodies are read only after application proof validation.
+	if meta.HasBody && policy.Bootstrap {
 		plain, err := io.ReadAll(io.LimitReader(r.Body, meta.ContentLength+1))
 		if err != nil || int64(len(plain)) != meta.ContentLength {
 			w.WriteHeader(http.StatusBadRequest)
@@ -123,10 +161,33 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 		}
 		r.Body = io.NopCloser(bytes.NewReader(plain))
 	}
-	_ = controller.SetReadDeadline(time.Time{})
-	output := &protectedWriter{outer: w, header: make(http.Header), cipher: send, contentType: r.Header.Get("Content-Type")}
+	if policy.Streaming {
+		_ = controller.SetReadDeadline(time.Time{})
+	}
+	output := &protectedWriter{outer: w, header: make(http.Header), cipher: send, contentType: contentType,
+		session: sessionContext{server: s, id: id, item: item}}
 	handler.ServeHTTP(output, r)
 	output.finish()
+}
+
+type sizedBody struct {
+	io.ReadCloser
+	left int64
+}
+
+func (b *sizedBody) Read(p []byte) (int, error) {
+	if b.left == 0 {
+		if emptyBody(b.ReadCloser) {
+			return 0, io.EOF
+		}
+		return 0, errRecord
+	}
+	n, err := b.ReadCloser.Read(p[:min(int64(len(p)), b.left)])
+	b.left -= int64(n)
+	if err == io.EOF && b.left != 0 {
+		return n, io.ErrUnexpectedEOF
+	}
+	return n, err
 }
 
 func emptyBody(r io.Reader) bool {
@@ -140,6 +201,7 @@ type protectedWriter struct {
 	header      http.Header
 	cipher      *recordCipher
 	contentType string
+	session     sessionContext
 	started     bool
 	err         error
 }
@@ -163,7 +225,7 @@ func (w *protectedWriter) WriteHeader(status int) {
 			delete(header, key)
 		}
 	}
-	data, err := json.Marshal(responseMetadata{Header: header, Status: status})
+	data, err := json.Marshal(responseMetadata{Header: header, Status: status, Authenticated: w.session.authenticated()})
 	if err != nil {
 		w.err = err
 		return

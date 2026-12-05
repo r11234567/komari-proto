@@ -3,8 +3,11 @@ package agenttransport
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -34,13 +37,16 @@ func newProtectedFixture(t *testing.T, handler http.Handler, inspect func(*http.
 	if err := os.WriteFile(pin, []byte(base64.StdEncoding.EncodeToString(pub)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	exchanges := &ExchangeServer{Sign: func(_, message []byte) ([]byte, error) { return signatures.Sign(signatures.MLDSA65, priv, message) }}
+	var exchanges *ExchangeServer
 	origin := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == HandshakePath {
 			exchanges.Handshake(w, r)
 			return
 		}
-		exchanges.ServeProtected(w, r, handler)
+		exchanges.ServeProtected(w, r, handler, RequestPolicy{
+			Bootstrap: r.URL.Path == "/ping" || r.URL.Path == "/komari.example/Unary",
+			Streaming: strings.HasPrefix(r.URL.Path, "/api/clients/transfer/") || strings.HasPrefix(mediaType(r.Header.Get("Content-Type")), "application/grpc") || strings.HasPrefix(mediaType(r.Header.Get("Content-Type")), "application/connect+"),
+		})
 	}))
 	origin.EnableHTTP2 = true
 	origin.StartTLS()
@@ -57,6 +63,7 @@ func newProtectedFixture(t *testing.T, handler http.Handler, inspect func(*http.
 				if r.In.Method != http.MethodGet {
 					r.Out.Body = r.In.Body
 				}
+				r.Out.Header = r.In.Header.Clone()
 			}
 			r.SetURL(backend)
 			r.SetXForwarded()
@@ -68,7 +75,185 @@ func newProtectedFixture(t *testing.T, handler http.Handler, inspect func(*http.
 	edge.EnableHTTP2 = true
 	edge.StartTLS()
 	t.Cleanup(edge.Close)
+	exchanges, err = NewExchangeServer(edge.URL, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, _, err := signatures.ParseSigner(signatures.MLDSA65, priv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delegation, err := exchanges.Delegate(pub, signer, time.Now().Add(time.Minute))
+	if err != nil {
+		t.Fatal(err)
+	}
+	exchanges.SetDelegations([]Delegation{delegation})
 	return edge, pin
+}
+
+func TestReusableSessionAndProxyMediaType(t *testing.T) {
+	var handshakes atomic.Int32
+	edge, pin := newProtectedFixture(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Content-Type") != "application/proto" {
+			t.Errorf("inner content type = %q", r.Header.Get("Content-Type"))
+		}
+		if _, err := io.Copy(io.Discard, r.Body); err != nil {
+			t.Error(err)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}), func(r *http.Request) {
+		if r.URL.Path == HandshakePath {
+			handshakes.Add(1)
+		} else {
+			r.Header.Set("Content-Type", "Application/Proto ; charset=utf-8")
+		}
+	}, nil)
+	client, err := NewSameOriginClient(edge.Client(), edge.URL, pin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var group sync.WaitGroup
+	for range 8 {
+		group.Go(func() {
+			response, err := client.Post(edge.URL+"/komari.example/Unary", "application/proto", strings.NewReader("body"))
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			defer response.Body.Close()
+			if _, err := io.Copy(io.Discard, response.Body); err != nil || response.StatusCode != http.StatusNoContent {
+				t.Errorf("response = %d, %v", response.StatusCode, err)
+			}
+		})
+	}
+	group.Wait()
+	if got := handshakes.Load(); got != 1 {
+		t.Fatalf("handshakes = %d, want 1", got)
+	}
+}
+
+func TestProtectedOriginHeaders(t *testing.T) {
+	for _, header := range []http.Header{{"Origin": {""}}, {"oRiGiN": nil}} {
+		if !HasOrigin(header) {
+			t.Fatalf("accepted Origin header: %#v", header)
+		}
+	}
+}
+
+func TestRecordsRekeyInBothDirections(t *testing.T) {
+	key := make([]byte, 32)
+	send, err := newRecordCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receive, err := newRecordCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send.limit, receive.limit = 2, 2
+	for i := range 7 {
+		frame, err := send.seal(dataRecord, []byte{byte(i)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		kind, data, err := receive.open(bytes.NewReader(frame))
+		if err != nil || kind != dataRecord || !bytes.Equal(data, []byte{byte(i)}) {
+			t.Fatalf("record %d: %d %x %v", i, kind, data, err)
+		}
+	}
+	if send.key == [32]byte{} || send.key != receive.key {
+		t.Fatal("record keys did not advance together")
+	}
+}
+
+func TestGuestSessionsCannotEvictAuthenticatedSession(t *testing.T) {
+	server, err := NewExchangeServer("https://panel.example", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	var pin [sha256.Size]byte
+	server.SetDelegations([]Delegation{{ParentDigest: pin, Expires: now.Add(time.Hour).Unix()}})
+	newGuest := func(peer string) *serverSession {
+		return &serverSession{peer: peer, pin: pin, expires: now.Add(sessionLifetime), guestUntil: now.Add(guestLifetime)}
+	}
+	trusted := newGuest("trusted-peer")
+	if !server.insert("trusted", trusted, now) {
+		t.Fatal("could not admit trusted fixture")
+	}
+	ctx := context.WithValue(t.Context(), sessionContextKey{}, sessionContext{server: server, id: "trusted", item: trusted})
+	if !AuthenticateSession(ctx, "node") || AuthenticateSession(ctx, "other-node") {
+		t.Fatal("session identity binding failed")
+	}
+	for i := range maxGuestSessions {
+		if !server.insert(fmt.Sprint(i), newGuest(fmt.Sprint(i/maxGuestPerPeer)), now) {
+			t.Fatalf("could not admit guest %d", i)
+		}
+	}
+	if server.insert("same-peer", newGuest("0"), now) {
+		t.Fatal("a peer exceeded its guest session capacity")
+	}
+	if !server.insert("next-peer", newGuest("new peer"), now) || server.guestCount != maxGuestSessions {
+		t.Fatal("could not admit a new peer while keeping bounded guest state")
+	}
+	if item, _, status := server.lookup("trusted"); item != trusted || status != 0 {
+		t.Fatal("guest sessions displaced the authenticated session")
+	}
+	for _, seq := range []uint64{3, 1, 2, replayWindow + 2} {
+		if agent, fresh := server.recordRequest("trusted", trusted, seq); !fresh || agent != "node" {
+			t.Fatalf("new sequence %d rejected", seq)
+		}
+	}
+	for _, seq := range []uint64{3, 2, replayWindow + 2} {
+		if _, fresh := server.recordRequest("trusted", trusted, seq); fresh {
+			t.Fatalf("replayed sequence %d accepted", seq)
+		}
+	}
+}
+
+func TestProtectedUnaryHandsOffBeforeReadingBody(t *testing.T) {
+	server, err := NewExchangeServer("https://panel.example", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	server.SetDelegations([]Delegation{{Expires: now.Add(time.Hour).Unix()}})
+	id := newSessionID()
+	session := &serverSession{expires: now.Add(time.Minute), guestUntil: now.Add(time.Minute)}
+	if !server.insert(id, session, now) {
+		t.Fatal("could not admit fixture session")
+	}
+	req := httptest.NewRequest(http.MethodPost, "https://panel.example/komari.example/Unary", nil)
+	req.Header.Set(ProtectedHeader, id)
+	req.Header.Set(sequenceHeader, "1")
+	send, _, err := sessionCiphers(session.root[:], id, 1, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta, err := json.Marshal(requestMetadata{HasBody: true, ContentLength: maxProtectedUnary})
+	if err != nil {
+		t.Fatal(err)
+	}
+	intro, err := send.seal(metadataRecord, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Body = io.NopCloser(io.MultiReader(bytes.NewReader(intro), unexpectedBodyRead{t}))
+	called := false
+	server.ServeProtected(httptest.NewRecorder(), req, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		called = true
+		w.WriteHeader(http.StatusUnauthorized)
+	}), RequestPolicy{})
+	if !called {
+		t.Fatal("unary request did not reach application authentication")
+	}
+}
+
+type unexpectedBodyRead struct{ test *testing.T }
+
+func (r unexpectedBodyRead) Read([]byte) (int, error) {
+	r.test.Fatal("read unary body before application authentication")
+	return 0, io.EOF
 }
 
 type terminalFixture struct {

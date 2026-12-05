@@ -2,18 +2,21 @@ package agenttransport
 
 import (
 	"bytes"
+	"context"
 	"crypto/hpke"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"net/url"
 	"os"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/r11234567/komari-proto/signatures"
 )
@@ -27,29 +30,43 @@ type requestMetadata struct {
 }
 
 type responseMetadata struct {
-	Header http.Header
-	Status int
+	Header        http.Header
+	Status        int
+	Authenticated bool
 }
 
-func infoForRequest(transcript []byte, req *http.Request) []byte {
-	route, _ := json.Marshal([]string{req.Method, req.URL.RequestURI(), req.Header.Get("Content-Type")})
-	return append(append(bytes.Clone(transcript), 0), route...)
+func mediaType(raw string) string {
+	kind, _, err := mime.ParseMediaType(raw)
+	if err != nil {
+		return ""
+	}
+	return kind
 }
 
 type protectedTransport struct {
-	base   http.RoundTripper
-	origin string
-	pin    []byte
-	access http.Header
+	base    http.RoundTripper
+	origin  string
+	pin     []byte
+	access  http.Header
+	mu      sync.Mutex
+	opening chan struct{}
+	session *clientSession
+}
+
+type clientSession struct {
+	id                  string
+	root                [32]byte
+	expires, guestUntil time.Time
+	authenticated       bool
+	seq                 uint64
 }
 
 // NewSameOriginClient keeps the existing HTTPS transport and protects the RPC
 // or transfer inside its original HTTP method, path and streaming carrier.
 func NewSameOriginClient(base *http.Client, endpoint, pinFile string, access http.Header) (*http.Client, error) {
-	endpointURL, err := url.Parse(endpoint)
-	if err != nil || endpointURL.Scheme != "https" || endpointURL.Hostname() == "" || endpointURL.User != nil ||
-		(endpointURL.Path != "" && endpointURL.Path != "/") || endpointURL.RawQuery != "" || endpointURL.Fragment != "" || endpointURL.ForceQuery {
-		return nil, errors.New("post-quantum application transport requires an HTTPS origin")
+	origin, err := CanonicalOrigin(endpoint)
+	if err != nil {
+		return nil, err
 	}
 	if pinFile == "" {
 		return nil, errors.New("an independently verified ML-DSA-65 panel pin file is required")
@@ -83,7 +100,7 @@ func NewSameOriginClient(base *http.Client, endpoint, pinFile string, access htt
 		transport.TLSClientConfig.ServerName = ""
 	}
 	transport.DisableCompression = true
-	client.Transport = &protectedTransport{base: transport, origin: authority(endpointURL), pin: pin, access: accessHeaders(access)}
+	client.Transport = &protectedTransport{base: transport, origin: origin, pin: pin, access: accessHeaders(access)}
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return ErrAuthentication }
 	return &client, nil
 }
@@ -98,35 +115,20 @@ func accessHeaders(headers http.Header) http.Header {
 	return out
 }
 
-func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	forwarded := false
-	defer func() {
-		if !forwarded && req.Body != nil {
-			_ = req.Body.Close()
-		}
-	}()
-	if req.URL.Scheme != "https" || authority(req.URL) != t.origin || req.URL.User != nil ||
-		(req.Host != "" && authority(&url.URL{Host: req.Host}) != t.origin) {
-		return nil, ErrAuthentication
-	}
-	challenge := make([]byte, 32)
-	if _, err := rand.Read(challenge); err != nil {
-		return nil, err
-	}
-	digest := sha256.Sum256(t.pin)
-	body, err := json.Marshal(exchangeRequest{Challenge: challenge, PublicKeyDigest: digest[:]})
+func (t *protectedTransport) openSession(req *http.Request, outer http.Header) (*clientSession, error) {
+	private, err := hpke.MLKEM768X25519().GenerateKey()
 	if err != nil {
 		return nil, err
 	}
+	public := private.PublicKey().Bytes()
+	body, _ := json.Marshal(exchangeRequest{Public: public, PublicKeyDigest: sha256.Sum256(t.pin)})
 	endpoint := *req.URL
 	endpoint.Path, endpoint.RawPath, endpoint.RawQuery, endpoint.Fragment, endpoint.ForceQuery = HandshakePath, "", "", "", false
-	handshake, err := http.NewRequestWithContext(req.Context(), http.MethodPost, endpoint.String(), bytes.NewReader(body))
+	ctx, cancel := context.WithTimeout(req.Context(), handshakeTimeout)
+	defer cancel()
+	handshake, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), bytes.NewReader(body))
 	if err != nil {
 		return nil, err
-	}
-	outer := t.access.Clone()
-	for key, values := range accessHeaders(req.Header) {
-		outer[key] = values
 	}
 	handshake.Header = outer.Clone()
 	handshake.Header.Set("Content-Type", "application/json")
@@ -140,21 +142,100 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 	if reply.StatusCode != http.StatusOK || err != nil {
 		return nil, ErrAuthentication
 	}
-	transcript, err := verifyOffer(offer, challenge, t.pin)
-	if err != nil {
+	if err := verifyOffer(offer, t.origin, public, t.pin); err != nil {
 		return nil, err
 	}
-	public, err := hpke.MLKEM768X25519().NewPublicKey(offer.Public)
+	recipient, err := hpke.NewRecipient(offer.Encapsulation, private, hpke.HKDFSHA256(), hpke.ExportOnly(), []byte(profile+"/session\x00"+t.origin))
 	if err != nil {
 		return nil, ErrAuthentication
 	}
-	enc, sender, err := hpke.NewSender(public, hpke.HKDFSHA256(), hpke.ExportOnly(), infoForRequest(transcript, req))
+	root, err := recipient.Export(offer.ID, 32)
 	if err != nil {
 		return nil, err
 	}
-	send, receive, err := exchangeCiphers(sender)
+	defer clear(root)
+	session := &clientSession{id: offer.ID, expires: time.Unix(offer.Expires, 0), guestUntil: time.Unix(offer.GuestExpires, 0)}
+	copy(session.root[:], root)
+	return session, nil
+}
+
+func (t *protectedTransport) nextSession(req *http.Request, outer http.Header) (clientSession, error) {
+	for {
+		t.mu.Lock()
+		if s := t.session; s != nil && time.Until(s.expires) > 5*time.Second &&
+			(s.authenticated || time.Until(s.guestUntil) > 5*time.Second) && s.seq < maxRequestSequence {
+			s.seq++
+			session := *s
+			t.mu.Unlock()
+			return session, nil
+		}
+		if done := t.opening; done != nil {
+			t.mu.Unlock()
+			select {
+			case <-req.Context().Done():
+				return clientSession{}, req.Context().Err()
+			case <-done:
+				continue
+			}
+		}
+		t.opening = make(chan struct{})
+		t.mu.Unlock()
+		session, err := t.openSession(req, outer)
+		t.mu.Lock()
+		if err == nil {
+			if t.session != nil {
+				clear(t.session.root[:])
+			}
+			t.session = session
+			session.seq++
+		}
+		close(t.opening)
+		t.opening = nil
+		var result clientSession
+		if session != nil {
+			result = *session
+		}
+		t.mu.Unlock()
+		return result, err
+	}
+}
+
+func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req == nil || req.URL == nil || req.URL.Scheme != "https" || "https://"+authority(req.URL) != t.origin || req.URL.User != nil ||
+		(req.Host != "" && "https://"+authority(&url.URL{Host: req.Host}) != t.origin) || HasOrigin(req.Header) {
+		if req != nil && req.Body != nil {
+			_ = req.Body.Close()
+		}
+		return nil, ErrAuthentication
+	}
+	outer := t.access.Clone()
+	for key, values := range accessHeaders(req.Header) {
+		outer[key] = values
+	}
+	response, missing, err := t.roundTrip(req, outer.Clone())
+	// An intermediary can forge the outer rejection. Only replay the safe
+	// bodyless health request. Mutating RPCs reconnect on their next attempt.
+	if missing && req.Method == http.MethodGet && req.URL.Path == "/ping" && (req.Body == nil || req.Body == http.NoBody) {
+		response, _, err = t.roundTrip(req, outer)
+	}
+	return response, err
+}
+
+func (t *protectedTransport) roundTrip(req *http.Request, outer http.Header) (*http.Response, bool, error) {
+	forwarded := false
+	defer func() {
+		if !forwarded && req.Body != nil {
+			_ = req.Body.Close()
+		}
+	}()
+	session, err := t.nextSession(req, outer)
 	if err != nil {
-		return nil, err
+		return nil, false, err
+	}
+	defer clear(session.root[:])
+	send, receive, err := sessionCiphers(session.root[:], session.id, session.seq, req)
+	if err != nil {
+		return nil, false, err
 	}
 	hasBody := req.Body != nil && req.Body != http.NoBody
 	contentLength := req.ContentLength
@@ -166,11 +247,11 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 	headers.Del("Cf-Access-Client-Secret")
 	meta, err := json.Marshal(requestMetadata{Header: headers, ContentLength: contentLength, HasBody: hasBody})
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	intro, err := send.seal(metadataRecord, meta)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	out := req.Clone(req.Context())
 	out.Header = outer
@@ -179,8 +260,8 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 			out.Header.Set(name, value)
 		}
 	}
-	out.Header.Set(ProtectedHeader, offer.ID)
-	out.Header.Set(EncapsulationHeader, base64.RawURLEncoding.EncodeToString(enc))
+	out.Header.Set(ProtectedHeader, session.id)
+	out.Header.Set(sequenceHeader, strconv.FormatUint(session.seq, 10))
 	out.Header.Set("Cache-Control", "no-store, no-transform")
 	out.Body = &sealedBody{source: req.Body, cipher: send, pending: intro}
 	out.GetBody, out.Trailer, out.TransferEncoding = nil, nil, nil
@@ -188,23 +269,26 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 	if req.Method == http.MethodGet && !hasBody {
 		end, err := send.seal(endRecord, nil)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		encoded := base64.RawURLEncoding.EncodeToString(append(intro, end...))
 		if len(encoded) > 12<<10 {
-			return nil, errors.New("protected GET metadata is too large")
+			return nil, false, errors.New("protected GET metadata is too large")
 		}
 		out.Header.Set(protectedGETHeader, encoded)
 		out.Body, out.ContentLength = nil, 0
 	} else if contentLength >= 0 && !strings.HasPrefix(req.URL.Path, "/api/clients/transfer/") {
 		// Preserve a bounded unary request through HTTP/1.1 reverse proxies.
 		if contentLength > maxProtectedUnary {
-			return nil, errors.New("protected unary request is too large")
+			return nil, false, errors.New("protected unary request is too large")
 		}
 		sealed := out.Body
-		wire, err := io.ReadAll(sealed)
+		wire, err := io.ReadAll(io.LimitReader(sealed, 2*maxProtectedUnary))
 		if err != nil {
-			return nil, err
+			return nil, false, err
+		}
+		if len(wire) == 2*maxProtectedUnary {
+			return nil, false, errors.New("protected unary request exceeds wire size limit")
 		}
 		_ = sealed.Close()
 		out.Body = io.NopCloser(bytes.NewReader(wire))
@@ -213,22 +297,38 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 	forwarded = true
 	response, err := t.base.RoundTrip(out)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if response.StatusCode != http.StatusOK || response.Header.Get(ProtectedHeader) != "1" {
 		_ = response.Body.Close()
+		missing := response.StatusCode == http.StatusUnauthorized && response.Header.Get(sessionMissingHeader) == "1"
+		if missing {
+			t.mu.Lock()
+			if t.session != nil && t.session.id == session.id {
+				clear(t.session.root[:])
+				t.session = nil
+			}
+			t.mu.Unlock()
+		}
 		if response.StatusCode == http.StatusRequestEntityTooLarge && strings.HasPrefix(req.URL.Path, "/api/clients/transfer/") {
 			// A proxy can reject ciphertext before the origin sees it. Expose
 			// only this transport failure so existing chunk sizing can shrink.
-			return &http.Response{StatusCode: http.StatusRequestEntityTooLarge, Status: "413 Request Entity Too Large", Body: http.NoBody, Header: make(http.Header), Request: req}, nil
+			return &http.Response{StatusCode: http.StatusRequestEntityTooLarge, Status: "413 Request Entity Too Large", Body: http.NoBody, Header: make(http.Header), Request: req}, false, nil
 		}
-		return nil, ErrAuthentication
+		return nil, missing, ErrAuthentication
 	}
 	kind, data, err := receive.open(response.Body)
 	var result responseMetadata
 	if err != nil || kind != metadataRecord || decodeMetadata(data, &result) != nil || result.Status < 200 || result.Status > 599 {
 		_ = response.Body.Close()
-		return nil, ErrAuthentication
+		return nil, false, ErrAuthentication
+	}
+	if result.Authenticated && !session.authenticated {
+		t.mu.Lock()
+		if t.session != nil && t.session.id == session.id {
+			t.session.authenticated = true
+		}
+		t.mu.Unlock()
 	}
 	response.StatusCode = result.Status
 	response.Status = strconv.Itoa(result.Status) + " " + http.StatusText(result.Status)
@@ -242,7 +342,7 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 	}
 	response.Body = &openedBody{source: response.Body, cipher: receive, trailers: response.Trailer}
 	response.Request = req
-	return response, nil
+	return response, false, nil
 }
 
 func parseLength(value string) (int64, error) { return strconv.ParseInt(value, 10, 64) }

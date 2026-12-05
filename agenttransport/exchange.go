@@ -2,13 +2,15 @@ package agenttransport
 
 import (
 	"bytes"
+	"crypto"
 	"crypto/hpke"
-	"crypto/rand"
-	"encoding/base64"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -16,152 +18,229 @@ import (
 )
 
 const (
-	HandshakePath       = "/api/agent-pq/handshake"
-	ProtectedHeader     = "X-Komari-PQ"
-	EncapsulationHeader = "X-Komari-PQ-Enc"
-	profile             = "komari.agent.http.pq.v1"
-	exchangeLifetime    = 20 * time.Second
-	maxExchanges        = 4096
+	HandshakePath        = "/api/agent-pq/handshake"
+	ProtectedHeader      = "X-Komari-PQ"
+	sequenceHeader       = "X-Komari-PQ-Seq"
+	sessionMissingHeader = "X-Komari-PQ-Session-Missing"
+	profile              = "komari.agent.http.pq.v2"
+	handshakeTimeout     = 5 * time.Second
+	sessionLifetime      = 15 * time.Minute
+	guestLifetime        = time.Minute
 )
 
-var ErrAuthentication = errors.New("post-quantum Agent exchange could not be authenticated")
+var ErrAuthentication = errors.New("post-quantum Agent session could not be authenticated")
 
 type exchangeRequest struct {
-	Challenge       []byte
-	PublicKeyDigest []byte
+	Public          []byte
+	PublicKeyDigest [sha256.Size]byte
 }
 
 type exchangeOffer struct {
-	ID        string
-	Challenge []byte
-	Public    []byte
-	Expires   int64
-	Signature []byte `json:",omitempty"`
+	ID                 string
+	Origin             string
+	ClientPublicDigest [sha256.Size]byte
+	Encapsulation      []byte
+	Expires            int64
+	GuestExpires       int64
+	Delegation         Delegation
+	Signature          []byte `json:",omitempty"`
 }
 
-func (o exchangeOffer) transcript() ([]byte, error) {
+// Delegation authorizes an in-memory transport signer for one HTTPS origin.
+// The parent signing key is used to issue this certificate outside request handling.
+type Delegation struct {
+	Origin       string
+	Public       []byte
+	ParentDigest [sha256.Size]byte
+	Expires      int64
+	Signature    []byte `json:",omitempty"`
+}
+
+func (d Delegation) transcript() []byte {
+	d.Signature = nil
+	body, _ := json.Marshal(d)
+	return append([]byte(profile+"/delegation\x00"), body...)
+}
+
+func (o exchangeOffer) transcript() []byte {
 	o.Signature = nil
-	body, err := json.Marshal(o)
-	return append([]byte(profile+"\x00"), body...), err
+	body, _ := json.Marshal(o)
+	return append([]byte(profile+"/session\x00"), body...)
 }
 
-type pendingExchange struct {
-	key     hpke.PrivateKey
-	info    []byte
-	expires time.Time
+func CanonicalOrigin(raw string) (string, error) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil ||
+		(u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || u.ForceQuery {
+		return "", errors.New("post-quantum Agent transport requires an HTTPS origin")
+	}
+	return "https://" + authority(u), nil
+}
+
+func HasOrigin(header http.Header) bool {
+	for name := range header {
+		if strings.EqualFold(name, "Origin") {
+			return true
+		}
+	}
+	return false
 }
 
 type ExchangeServer struct {
-	Sign      func([]byte, []byte) ([]byte, error)
-	mu        sync.Mutex
-	pending   map[string]pendingExchange
-	nextPrune time.Time
+	origin         string
+	clientIP       func(*http.Request) string
+	signer         crypto.Signer
+	public         []byte
+	mu             sync.Mutex
+	pins           map[[sha256.Size]byte]Delegation
+	sessions       map[string]*serverSession
+	peers          map[string]*peerBudget
+	guestCount     int
+	guestByPeer    map[string]int
+	trustedByAgent map[string]int
+	nextPrune      time.Time
+	global         bucket
+	handshakes     chan struct{}
+	requestIntros  chan struct{}
+	guestBodies    chan struct{}
+}
+
+// NewExchangeServer creates an isolated transport signer. The configured public
+// origin must also be enforced by the caller using its trusted proxy policy.
+func NewExchangeServer(origin string, clientIP func(*http.Request) string) (*ExchangeServer, error) {
+	origin, err := CanonicalOrigin(origin)
+	if err != nil {
+		return nil, err
+	}
+	public, seed, err := signatures.Generate(signatures.MLDSA65)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(seed)
+	signer, _, err := signatures.ParseSigner(signatures.MLDSA65, seed)
+	if err != nil {
+		return nil, err
+	}
+	return &ExchangeServer{
+		origin: origin, clientIP: clientIP, signer: signer, public: public,
+		pins: make(map[[sha256.Size]byte]Delegation), sessions: make(map[string]*serverSession),
+		peers: make(map[string]*peerBudget), guestByPeer: make(map[string]int), trustedByAgent: make(map[string]int),
+		handshakes: make(chan struct{}, 4), requestIntros: make(chan struct{}, 64), guestBodies: make(chan struct{}, 24),
+	}, nil
+}
+
+func (s *ExchangeServer) Delegate(public []byte, signer crypto.Signer, deadline time.Time) (Delegation, error) {
+	d := Delegation{Origin: s.origin, Public: bytes.Clone(s.public), ParentDigest: sha256.Sum256(public), Expires: deadline.Unix()}
+	var err error
+	d.Signature, err = signer.Sign(nil, d.transcript(), crypto.Hash(0))
+	return d, err
+}
+
+// SetDelegations replaces the live pins together, including retiring keys in
+// their grace period. A removed pin can no longer open new requests.
+func (s *ExchangeServer) SetDelegations(delegations []Delegation) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	pins := make(map[[sha256.Size]byte]Delegation, len(delegations))
+	for _, d := range delegations {
+		pins[d.ParentDigest] = d
+	}
+	s.pins = pins
+	s.prune(time.Now())
 }
 
 func (s *ExchangeServer) Handshake(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store, no-transform")
+	if r.Method != http.MethodPost || r.URL.RawQuery != "" || r.URL.ForceQuery || HasOrigin(r.Header) {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	peer := peerKey(s.clientIP, r)
+	if !s.admitHandshake(peer, time.Now()) {
+		w.WriteHeader(http.StatusTooManyRequests)
+		return
+	}
+	select {
+	case s.handshakes <- struct{}{}:
+		defer func() { <-s.handshakes }()
+	default:
+		w.WriteHeader(http.StatusTooManyRequests)
+		return
+	}
 	controller := http.NewResponseController(w)
-	_ = controller.SetReadDeadline(time.Now().Add(exchangeLifetime))
+	_ = controller.SetReadDeadline(time.Now().Add(handshakeTimeout))
 	defer func() { _ = controller.SetReadDeadline(time.Time{}) }()
+	if r.Body == nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 	var request exchangeRequest
-	if r.Method != http.MethodPost || r.URL.RawQuery != "" || r.Header.Get("Origin") != "" || s.Sign == nil ||
-		readJSON(http.MaxBytesReader(w, r.Body, 512), &request) != nil || len(request.Challenge) != 32 || len(request.PublicKeyDigest) != 32 {
+	if readJSON(http.MaxBytesReader(w, r.Body, 4096), &request) != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
 	now := time.Now()
-	key, err := hpke.MLKEM768X25519().GenerateKey()
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-	id := make([]byte, 24)
-	if _, err := rand.Read(id); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-	expires := now.Add(exchangeLifetime)
-	offer := exchangeOffer{ID: base64.RawURLEncoding.EncodeToString(id), Challenge: request.Challenge, Public: key.PublicKey().Bytes(), Expires: expires.Unix()}
-	info, err := offer.transcript()
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-	offer.Signature, err = s.Sign(request.PublicKeyDigest, info)
-	if err != nil {
+	s.mu.Lock()
+	delegation, ok := s.pins[request.PublicKeyDigest]
+	atCapacity := s.guestByPeer[peer] >= maxGuestPerPeer
+	s.mu.Unlock()
+	if !ok || delegation.Expires <= now.Unix() {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	if !s.insert(offer.ID, pendingExchange{key: key, info: info, expires: expires}, now) {
-		w.WriteHeader(http.StatusServiceUnavailable)
+	if atCapacity {
+		w.WriteHeader(http.StatusTooManyRequests)
+		return
+	}
+	public, err := hpke.MLKEM768X25519().NewPublicKey(request.Public)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	offer := exchangeOffer{
+		ID: newSessionID(), Origin: s.origin, ClientPublicDigest: sha256.Sum256(request.Public),
+		Expires: now.Add(sessionLifetime).Unix(), Delegation: delegation,
+		GuestExpires: now.Add(guestLifetime).Unix(),
+	}
+	enc, sender, err := hpke.NewSender(public, hpke.HKDFSHA256(), hpke.ExportOnly(), []byte(profile+"/session\x00"+s.origin))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	offer.Encapsulation = enc
+	offer.Signature, err = s.signer.Sign(nil, offer.transcript(), crypto.Hash(0))
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	root, err := sender.Export(offer.ID, 32)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	defer clear(root)
+	session := &serverSession{peer: peer, expires: time.Unix(offer.Expires, 0), guestUntil: time.Unix(offer.GuestExpires, 0), pin: request.PublicKeyDigest}
+	copy(session.root[:], root)
+	if !s.insert(offer.ID, session, now) {
+		w.WriteHeader(http.StatusTooManyRequests)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(offer)
 }
 
-func (s *ExchangeServer) insert(id string, item pendingExchange, now time.Time) bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if !now.Before(s.nextPrune) || len(s.pending) >= maxExchanges {
-		for id, pending := range s.pending {
-			if !now.Before(pending.expires) {
-				delete(s.pending, id)
-			}
-		}
-		s.nextPrune = now.Add(time.Second)
-	}
-	if len(s.pending) >= maxExchanges {
-		return false
-	}
-	if s.pending == nil {
-		s.pending = make(map[string]pendingExchange)
-	}
-	s.pending[id] = item
-	return true
-}
-
-func (s *ExchangeServer) take(id string) (pendingExchange, bool) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	item, ok := s.pending[id]
-	delete(s.pending, id)
-	return item, ok && time.Now().Before(item.expires)
-}
-
-type exporter interface {
-	Export(string, int) ([]byte, error)
-}
-
-func exchangeCiphers(context exporter) (request, response *recordCipher, err error) {
-	for i, label := range []string{"agent request", "panel response"} {
-		key, err := context.Export(label, 32)
-		if err != nil {
-			return nil, nil, err
-		}
-		state, err := newRecordCipher(key)
-		clear(key)
-		if err != nil {
-			return nil, nil, err
-		}
-		if i == 0 {
-			request = state
-		} else {
-			response = state
-		}
-	}
-	return request, response, nil
-}
-
-func verifyOffer(offer exchangeOffer, challenge, pin []byte) ([]byte, error) {
-	info, err := offer.transcript()
+func verifyOffer(offer exchangeOffer, origin string, clientPublic, pin []byte) error {
 	now := time.Now()
-	if err != nil || !bytes.Equal(offer.Challenge, challenge) || len(offer.ID) != 32 ||
-		offer.Expires <= now.Add(-time.Minute).Unix() || offer.Expires > now.Add(2*time.Minute).Unix() ||
-		!signatures.Verify(signatures.MLDSA65, pin, info, offer.Signature) {
-		return nil, ErrAuthentication
+	d := offer.Delegation
+	if offer.Origin != origin || len(offer.ID) != 32 || offer.ClientPublicDigest != sha256.Sum256(clientPublic) ||
+		offer.Expires <= now.Unix() || offer.Expires > now.Add(sessionLifetime+time.Minute).Unix() ||
+		offer.GuestExpires <= now.Unix() || offer.GuestExpires > offer.Expires ||
+		d.Origin != origin || d.ParentDigest != sha256.Sum256(pin) || d.Expires <= now.Unix() ||
+		!signatures.Verify(signatures.MLDSA65, pin, d.transcript(), d.Signature) ||
+		!signatures.Verify(signatures.MLDSA65, d.Public, offer.transcript(), offer.Signature) {
+		return ErrAuthentication
 	}
-	return info, nil
+	return nil
 }
 
 func readJSON(r io.Reader, target any) error {
