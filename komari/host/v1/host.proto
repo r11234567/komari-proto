@@ -100,6 +100,8 @@ message NegotiateHostProtocolRequest {
   string startup_id = 6;
   repeated uint32 supported_runtime_fields = 7;
   string host_tool_version = 8;
+  // Physical installation recorded by protected host policy, independent of approval.
+  optional bool rescue_installed = 9;
 }
 
 // NegotiateHostProtocolResponse acknowledges the negotiated protocol.
