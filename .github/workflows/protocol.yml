@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Read the pinned Buf version
@@ -23,7 +23,7 @@ jobs:
       - uses: bufbuild/buf-setup-action@v1
         with:
           version: ${{ steps.buf.outputs.version }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: .go-version
       - uses: actions/setup-node@v7
@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p ci-artifacts
           tar -czf ci-artifacts/generated-clients.tar.gz gen
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: protocol-${{ github.run_id }}-${{ github.run_attempt }}
@@ -58,7 +58,7 @@ jobs:
       matrix:
         node: ['', '22.22.0']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}

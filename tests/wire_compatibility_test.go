@@ -229,13 +229,15 @@ func TestP3CProtocolCleanup_Descriptors(t *testing.T) {
 		t.Fatalf("expected GetPublicInfo NO_SIDE_EFFECTS, got %v", mOpts.GetIdempotencyLevel())
 	}
 
-	// 3. SignatureAlgorithm only exposes Ed25519 and reserves 2..5.
+	// 3. SignatureAlgorithm assigns ML-DSA-65 a fresh tag and reserves 2..5.
 	sigAlgDesc := securityv1.File_komari_security_v1_security_proto.Enums().ByName("SignatureAlgorithm")
 	if sigAlgDesc == nil {
 		t.Fatal("expected SignatureAlgorithm enum descriptor")
 	}
-	if sigAlgDesc.Values().Len() != 2 {
-		t.Fatalf("expected 2 SignatureAlgorithm enum values (UNSPECIFIED, ED25519), got %d", sigAlgDesc.Values().Len())
+	if sigAlgDesc.Values().Len() != 3 ||
+		sigAlgDesc.Values().ByNumber(1).Name() != "SIGNATURE_ALGORITHM_ED25519" ||
+		sigAlgDesc.Values().ByNumber(6).Name() != "SIGNATURE_ALGORITHM_MLDSA65" {
+		t.Fatal("unexpected signature algorithm assignments")
 	}
 	for _, tag := range []protoreflect.EnumNumber{2, 3, 4, 5} {
 		if !sigAlgDesc.ReservedRanges().Has(tag) {

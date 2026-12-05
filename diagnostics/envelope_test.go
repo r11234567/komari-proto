@@ -6,6 +6,8 @@ import (
 	"crypto/sha256"
 	"testing"
 	"time"
+
+	"github.com/r11234567/komari-proto/signatures"
 )
 
 func TestEncryptedRecordAuthenticatesFraming(t *testing.T) {
@@ -27,6 +29,7 @@ func TestEncryptedRecordAuthenticatesFraming(t *testing.T) {
 		t.Fatal("plaintext found in envelope")
 	}
 	header.KeyID = sha256.Sum256(public)
+	header.Version = Version
 	got, plaintext, err := Open(private, sealed)
 	if err != nil || got != header || !bytes.Equal(plaintext, payload) {
 		t.Fatalf("round trip failed: %v", err)
@@ -91,7 +94,7 @@ func TestRecordBounds(t *testing.T) {
 		t.Fatal("accepted missing record identity")
 	}
 	sealed, err := Seal(public, header, make([]byte, MaxPlaintextSize))
-	if err != nil || len(sealed) != MaxEnvelopeSize {
+	if err != nil || len(sealed) != headerSize+keySize+tagSize+MaxPlaintextSize {
 		t.Fatalf("maximum size envelope = %d, error = %v", len(sealed), err)
 	}
 	if _, err := Inspect(append(sealed, 0)); err == nil {
@@ -99,5 +102,73 @@ func TestRecordBounds(t *testing.T) {
 	}
 	if _, err := Inspect(sealed[:headerSize]); err == nil {
 		t.Fatal("accepted a header without a record")
+	}
+}
+
+func TestPostQuantumRecordAndReceipt(t *testing.T) {
+	public, private, err := GenerateKeyV2()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(public) != PostQuantumPublicKeySize || len(private) != RecipientPrivateKeySize {
+		t.Fatalf("unexpected recipient key lengths: %d and %d", len(public), len(private))
+	}
+	verify, sign, err := signatures.Generate(signatures.MLDSA65)
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := Header{Node: [16]byte{1}, Stream: [16]byte{2}, Sequence: 3}
+	payload := bytes.Repeat([]byte{0x5c}, MaxPlaintextSize)
+	sealed, err := SealV2(public, header, payload)
+	if err != nil || len(sealed) != MaxEnvelopeSize {
+		t.Fatalf("seal max-size record: size=%d error=%v", len(sealed), err)
+	}
+	receipt, err := SignReceiptV2(sign, sealed, time.Now())
+	if err != nil || receipt.Verify(verify, sealed) != nil {
+		t.Fatalf("verify ML-DSA receipt: %v", err)
+	}
+	header.KeyID = sha256.Sum256(public)
+	header.Version = PostQuantumVersion
+	got, opened, err := OpenV2(private, sealed)
+	if err != nil || got != header || !bytes.Equal(payload, opened) {
+		t.Fatalf("open v2 record: %v", err)
+	}
+	for _, offset := range []int{0, 1, 17, 33, 41, headerSize, len(sealed) - 1} {
+		tampered := bytes.Clone(sealed)
+		tampered[offset] ^= 1
+		if _, _, err := Open(private, tampered); err == nil || receipt.Verify(verify, tampered) == nil {
+			t.Fatalf("accepted altered byte %d", offset)
+		}
+	}
+	classicPublic, classicSigningKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SignReceipt(classicSigningKey, sealed, time.Now()); err == nil || receipt.Verify(classicPublic, sealed) == nil {
+		t.Fatal("a v2 envelope accepted a classical receipt")
+	}
+	_, otherKey, err := GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := Open(otherKey, sealed); err == nil {
+		t.Fatal("a v1 private key opened the v2 record")
+	}
+	if _, _, err := OpenV1(private, sealed); err == nil {
+		t.Fatal("v1 decryption accepted v2 framing")
+	}
+	legacyRecipient, legacyPrivate, err := GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := Seal(legacyRecipient, header, []byte("legacy record"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := OpenV2(legacyPrivate, legacy); err == nil {
+		t.Fatal("v2 decryption accepted v1 framing")
+	}
+	if _, _, err := OpenV1(legacyPrivate, legacy); err != nil {
+		t.Fatalf("v1 decryption rejected v1 framing: %v", err)
 	}
 }
