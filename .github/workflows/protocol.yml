@@ -23,6 +23,7 @@ jobs:
       - uses: bufbuild/buf-setup-action@v1
         with:
           version: ${{ steps.buf.outputs.version }}
+          github_token: ${{ github.token }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: .go-version
