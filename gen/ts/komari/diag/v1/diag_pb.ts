@@ -16,7 +16,7 @@ export const file_komari_diag_v1_diag: GenFile = /*@__PURE__*/
 
 /**
  * DiagnosticsReport is one read-only performance snapshot.
- * 
+ *
  * Every collector reads only kernel virtual files under /proc and sleeps
  * between the two samples it needs for rate fields. It never samples in a
  * loop and never walks /proc/<pid>, because a diagnostic that itself costs
@@ -74,7 +74,7 @@ export const DiagnosticsReportSchema: GenMessage<DiagnosticsReport> = /*@__PURE_
 
 /**
  * CpuDiagnostics is the guest kernel's own view of CPU time.
- * 
+ *
  * This is deliberately guest-side only. A hypervisor control panel bills the
  * vhost/emulator threads that serve this guest's virtio queues to the guest,
  * and those threads are invisible here: no counter in /proc can observe them.
