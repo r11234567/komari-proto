@@ -69,11 +69,14 @@ enum TaskDiagnostic {
   TASK_DIAGNOSTIC_BWRAP_UNSUPPORTED = 7;
   TASK_DIAGNOSTIC_PLATFORM_UNSUPPORTED = 8;
   TASK_DIAGNOSTIC_CHECK_FAILED = 9;
+  TASK_DIAGNOSTIC_HOST_TOOL_OUTDATED = 10;
 }
 
 message TaskReadiness {
   TaskRef task = 1;
   TaskDiagnostic diagnostic = 2;
+  // Bounded sanitized ASCII detail/code for troubleshooting.
+  string detail = 3;
 }
 
 enum JobOutcome {
@@ -134,6 +137,7 @@ message VersionedTaskCapabilities {
   // Diagnostic only. Omitted when falling back for older panels.
   SandboxDiagnostic sandbox_diagnostic = 6;
   repeated TaskReadiness task_diagnostics = 7;
+  string sandbox_diagnostic_detail = 8;
 }
 
 message LeasePluginJobsResponse {
@@ -267,6 +271,7 @@ message PluginJobTarget {
   bool locally_approved = 5;
   repeated PluginJobTaskStatus tasks = 6;
   SandboxDiagnostic sandbox_diagnostic = 7;
+  string sandbox_diagnostic_detail = 8;
 }
 
 message PluginJobTaskStatus {
@@ -277,6 +282,8 @@ message PluginJobTaskStatus {
   repeated string missing_exports = 5;
   TaskDiagnostic diagnostic = 6;
   SandboxDiagnostic sandbox_diagnostic = 7;
+  string diagnostic_detail = 8;
+  string sandbox_diagnostic_detail = 9;
 }
 
 message SetPluginJobTargetsRequest {
