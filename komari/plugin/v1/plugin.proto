@@ -16,6 +16,7 @@ service PluginService {
   rpc GetPluginLogs(GetPluginLogsRequest) returns (GetPluginLogsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  rpc ClearPluginLogs(ClearPluginLogsRequest) returns (ClearPluginLogsResponse);
   rpc DeletePlugin(DeletePluginRequest) returns (DeletePluginResponse);
   rpc GetPluginConfiguration(GetPluginConfigurationRequest) returns (GetPluginConfigurationResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
@@ -25,6 +26,7 @@ service PluginService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   rpc DecidePluginPackage(DecidePluginPackageRequest) returns (DecidePluginPackageResponse);
+  rpc DiscardPluginPackages(DiscardPluginPackagesRequest) returns (DiscardPluginPackagesResponse);
   rpc SetLegacyPluginDataAccess(SetLegacyPluginDataAccessRequest) returns (SetLegacyPluginDataAccessResponse);
 }
 
@@ -46,6 +48,7 @@ message PluginPackage {
   string status = 9;
   string current_digest = 10;
   LegacyPluginDataAccess legacy_data_access = 11;
+  LegacyPluginDataAccess activation_data_access = 12;
 }
 
 message LegacyPluginDataAccess {
@@ -70,9 +73,21 @@ message DecidePluginPackageRequest {
   // activate also covers explicit rollback and reapproval of a revoked package.
   string action = 4;
   komari.common.v1.TwoFactorProof two_factor = 5;
+  PluginPackageActivation activation = 6;
 }
 
 message DecidePluginPackageResponse {}
+
+message PluginPackageActivation {
+  bool enable = 1;
+  LegacyPluginDataAccess legacy_data_access = 2;
+}
+
+message DiscardPluginPackagesRequest {
+  repeated string digests = 1;
+}
+
+message DiscardPluginPackagesResponse {}
 
 message ListPluginsRequest {}
 
@@ -98,8 +113,15 @@ message GetPluginLogsResponse {
   string logs = 1;
 }
 
+message ClearPluginLogsRequest {
+  string short_name = 1;
+}
+
+message ClearPluginLogsResponse {}
+
 message DeletePluginRequest {
   string short_name = 1;
+  bool keep_configuration_and_storage = 2;
 }
 
 message DeletePluginResponse {}
