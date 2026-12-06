@@ -160,6 +160,11 @@ message Plugin {
   string last_error = 15;
   uint32 api_version = 16;
   bool supports_agent_jobs = 17;
+  repeated string agent_tasks = 18;
+  repeated string agent_exports = 19;
+  repeated string legacy_agent_tasks = 20;
+  bool requires_split_public_origin = 21;
+  repeated string split_origin_capabilities = 22;
 }
 
 // LocalizedText preserves either a manifest fallback string or translations.

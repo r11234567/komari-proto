@@ -138,6 +138,7 @@ message VersionedTaskCapabilities {
   SandboxDiagnostic sandbox_diagnostic = 6;
   repeated TaskReadiness task_diagnostics = 7;
   string sandbox_diagnostic_detail = 8;
+  bool supports_prepare_plugin = 9;
 }
 
 message LeasePluginJobsResponse {
@@ -272,6 +273,7 @@ message PluginJobTarget {
   repeated PluginJobTaskStatus tasks = 6;
   SandboxDiagnostic sandbox_diagnostic = 7;
   string sandbox_diagnostic_detail = 8;
+  bool supports_prepare_plugin = 9;
 }
 
 message PluginJobTaskStatus {
