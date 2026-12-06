@@ -16,7 +16,29 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file komari/pluginjob/v1/pluginjob.proto.
  */
 export const file_komari_pluginjob_v1_pluginjob: GenFile = /*@__PURE__*/
-  fileDesc("CiNrb21hcmkvcGx1Z2luam9iL3YxL3BsdWdpbmpvYi5wcm90bxITa29tYXJpLnBsdWdpbmpvYi52MSIoCgdUYXNrUmVmEgwKBG5hbWUYASABKAkSDwoHdmVyc2lvbhgCIAEoDSKpAQoLUGx1Z2luR3JhbnQSEQoJcGx1Z2luX2lkGAEgASgJEhYKDnBhY2thZ2Vfc2hhMjU2GAIgASgJEi0KBHRhc2sYAyABKA4yHy5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpblRhc2sSEAoIZ3JhbnRfaWQYBCABKAkSLgoIdGFza19yZWYYBSABKAsyHC5rb21hcmkucGx1Z2luam9iLnYxLlRhc2tSZWYirAIKFkxlYXNlUGx1Z2luSm9ic1JlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQc3RyZWFtX2NoYWxsZW5nZRgCIAEoDBI3CgxhdmFpbGFiaWxpdHkYAyABKA4yIS5rb21hcmkucGx1Z2luam9iLnYxLkF2YWlsYWJpbGl0eRIwCgZncmFudHMYBCADKAsyIC5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkdyYW50EjgKD3N1cHBvcnRlZF90YXNrcxgFIAMoDjIfLmtvbWFyaS5wbHVnaW5qb2IudjEuUGx1Z2luVGFzaxJBCgl2ZXJzaW9uZWQYBiABKAsyLi5rb21hcmkucGx1Z2luam9iLnYxLlZlcnNpb25lZFRhc2tDYXBhYmlsaXRpZXMikQIKGVZlcnNpb25lZFRhc2tDYXBhYmlsaXRpZXMSNQoPc3VwcG9ydGVkX3Rhc2tzGAEgAygLMhwua29tYXJpLnBsdWdpbmpvYi52MS5UYXNrUmVmEjAKBmdyYW50cxgCIAMoCzIgLmtvbWFyaS5wbHVnaW5qb2IudjEuUGx1Z2luR3JhbnQSMgoMcG9saWN5X3Rhc2tzGAMgAygLMhwua29tYXJpLnBsdWdpbmpvYi52MS5UYXNrUmVmEhQKDGV4cG9ydF9uYW1lcxgEIAMoCRJBChJwcm9iZV9wb2xpY3lfc3RhdGUYBSABKA4yJS5rb21hcmkucGx1Z2luam9iLnYxLlByb2JlUG9saWN5U3RhdGUitwEKF0xlYXNlUGx1Z2luSm9ic1Jlc3BvbnNlEjcKBWxlYXNlGAEgASgLMiYua29tYXJpLnBsdWdpbmpvYi52MS5TaWduZWRQbHVnaW5MZWFzZUgAEkUKDGNhbmNlbGxhdGlvbhgCIAEoCzItLmtvbWFyaS5wbHVnaW5qb2IudjEuU2lnbmVkUGx1Z2luQ2FuY2VsbGF0aW9uSAASEwoJaGVhcnRiZWF0GAMgASgISABCBwoFZnJhbWUiegoRU2lnbmVkUGx1Z2luTGVhc2USLwoFbGVhc2UYASABKAsyIC5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkxlYXNlEjQKCGVudmVsb3BlGAIgASgLMiIua29tYXJpLnNlY3VyaXR5LnYxLlNpZ25lZEVudmVsb3BlIo8BChhTaWduZWRQbHVnaW5DYW5jZWxsYXRpb24SPQoMY2FuY2VsbGF0aW9uGAEgASgLMicua29tYXJpLnBsdWdpbmpvYi52MS5QbHVnaW5DYW5jZWxsYXRpb24SNAoIZW52ZWxvcGUYAiABKAsyIi5rb21hcmkuc2VjdXJpdHkudjEuU2lnbmVkRW52ZWxvcGUi9gMKC1BsdWdpbkxlYXNlEhAKCGFnZW50X2lkGAEgASgJEhgKEHN0cmVhbV9jaGFsbGVuZ2UYAiABKAwSDgoGam9iX2lkGAMgASgJEhAKCGxlYXNlX2lkGAQgASgJEi8KBWdyYW50GAUgASgLMiAua29tYXJpLnBsdWdpbmpvYi52MS5QbHVnaW5HcmFudBIaChJydW50aW1lX2dlbmVyYXRpb24YBiABKAQSLAoIZGVhZGxpbmUYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkYKEGNwdV9zdGVhbF9zYW1wbGUYCCABKAsyKi5rb21hcmkucGx1Z2luam9iLnYxLkNwdVN0ZWFsU2FtcGxlUmVxdWVzdEgAEkoKEmlwcWFfcmVhZF9zbmFwc2hvdBgJIAEoCzIsLmtvbWFyaS5wbHVnaW5qb2IudjEuSXBxYVJlYWRTbmFwc2hvdFJlcXVlc3RIABJKChJtZWRpYV91bmxvY2tfcHJvYmUYCiABKAsyLC5rb21hcmkucGx1Z2luam9iLnYxLk1lZGlhVW5sb2NrUHJvYmVSZXF1ZXN0SAASHAoPdGFza19wYXJhbWV0ZXJzGAsgASgMSAGIAQFCDAoKcGFyYW1ldGVyc0ISChBfdGFza19wYXJhbWV0ZXJzIhcKFUNwdVN0ZWFsU2FtcGxlUmVxdWVzdCIZChdJcHFhUmVhZFNuYXBzaG90UmVxdWVzdCI6ChdNZWRpYVVubG9ja1Byb2JlUmVxdWVzdBIPCgdpcF9tb2RlGAEgASgNEg4KBmdyb3VwcxgCIAMoDSJFChJQbHVnaW5DYW5jZWxsYXRpb24SLwoFbGVhc2UYASABKAsyIC5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkxlYXNlInEKFENwdVN0ZWFsU2FtcGxlUmVzdWx0Ei8KC29ic2VydmVkX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgtzdGVhbF90aWNrcxgCIAEoBBITCgt0b3RhbF90aWNrcxgDIAEoBCJgChZJcHFhUmVhZFNuYXBzaG90UmVzdWx0Ei8KC29ic2VydmVkX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1zbmFwc2hvdF9qc29uGAIgASgJIqcBChhNZWRpYVVubG9ja1NlcnZpY2VSZXN1bHQSDQoFZ3JvdXAYASABKA0SEQoJaXBfZmFtaWx5GAIgASgNEg8KB3NlcnZpY2UYAyABKAkSNgoGc3RhdHVzGAQgASgOMiYua29tYXJpLnBsdWdpbmpvYi52MS5NZWRpYVVubG9ja1N0YXR1cxIOCgZyZWdpb24YBSABKAkSEAoIc3ViZ3JvdXAYBiABKAkiigEKFk1lZGlhVW5sb2NrUHJvYmVSZXN1bHQSLwoLb2JzZXJ2ZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEj8KCHNlcnZpY2VzGAIgAygLMi0ua29tYXJpLnBsdWdpbmpvYi52MS5NZWRpYVVubG9ja1NlcnZpY2VSZXN1bHQi1wMKFlJlcG9ydFBsdWdpbkpvYlJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSGAoQc3RyZWFtX2NoYWxsZW5nZRgCIAEoDBIOCgZqb2JfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSMAoHb3V0Y29tZRgFIAEoDjIfLmtvbWFyaS5wbHVnaW5qb2IudjEuSm9iT3V0Y29tZRJFChBjcHVfc3RlYWxfc2FtcGxlGAYgASgLMikua29tYXJpLnBsdWdpbmpvYi52MS5DcHVTdGVhbFNhbXBsZVJlc3VsdEgAEkkKEmlwcWFfcmVhZF9zbmFwc2hvdBgHIAEoCzIrLmtvbWFyaS5wbHVnaW5qb2IudjEuSXBxYVJlYWRTbmFwc2hvdFJlc3VsdEgAEkkKEm1lZGlhX3VubG9ja19wcm9iZRgIIAEoCzIrLmtvbWFyaS5wbHVnaW5qb2IudjEuTWVkaWFVbmxvY2tQcm9iZVJlc3VsdEgAEhgKC3Rhc2tfcmVzdWx0GAkgASgMSAGIAQESLAoFZXJyb3IYCiABKA4yHS5rb21hcmkucGx1Z2luam9iLnYxLkpvYkVycm9yQggKBnJlc3VsdEIOCgxfdGFza19yZXN1bHQiGQoXUmVwb3J0UGx1Z2luSm9iUmVzcG9uc2UiLwoaR2V0UGx1Z2luSm9iVGFyZ2V0c1JlcXVlc3QSEQoJcGx1Z2luX2lkGAEgASgJIjEKHFdhdGNoUGx1Z2luSm9iVGFyZ2V0c1JlcXVlc3QSEQoJcGx1Z2luX2lkGAEgASgJImMKHVdhdGNoUGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlEkIKCHNuYXBzaG90GAEgASgLMjAua29tYXJpLnBsdWdpbmpvYi52MS5HZXRQbHVnaW5Kb2JUYXJnZXRzUmVzcG9uc2UifgobR2V0UGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlEhYKDnBhY2thZ2Vfc2hhMjU2GAEgASgJEjUKB3RhcmdldHMYAiADKAsyJC5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkpvYlRhcmdldBIQCghyZXZpc2lvbhgDIAEoBCLPAQoPUGx1Z2luSm9iVGFyZ2V0EhAKCGFnZW50X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIc2VsZWN0ZWQYAyABKAgSNwoMYXZhaWxhYmlsaXR5GAQgASgOMiEua29tYXJpLnBsdWdpbmpvYi52MS5BdmFpbGFiaWxpdHkSGAoQbG9jYWxseV9hcHByb3ZlZBgFIAEoCBI3CgV0YXNrcxgGIAMoCzIoLmtvbWFyaS5wbHVnaW5qb2IudjEuUGx1Z2luSm9iVGFza1N0YXR1cyKgAQoTUGx1Z2luSm9iVGFza1N0YXR1cxIMCgR0YXNrGAEgASgJEg8KB3ZlcnNpb24YAiABKA0SNwoMYXZhaWxhYmlsaXR5GAMgASgOMiEua29tYXJpLnBsdWdpbmpvYi52MS5BdmFpbGFiaWxpdHkSGAoQbG9jYWxseV9hcHByb3ZlZBgEIAEoCBIXCg9taXNzaW5nX2V4cG9ydHMYBSADKAkiqwEKGlNldFBsdWdpbkpvYlRhcmdldHNSZXF1ZXN0EhEKCXBsdWdpbl9pZBgBIAEoCRIWCg5wYWNrYWdlX3NoYTI1NhgCIAEoCRIRCglhZ2VudF9pZHMYAyADKAkSGQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKAQSNAoKdHdvX2ZhY3RvchgFIAEoCzIgLmtvbWFyaS5jb21tb24udjEuVHdvRmFjdG9yUHJvb2YiHQobU2V0UGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlKpMBCgpQbHVnaW5UYXNrEhsKF1BMVUdJTl9UQVNLX1VOU1BFQ0lGSUVEEAASIAocUExVR0lOX1RBU0tfQ1BVX1NURUFMX1NBTVBMRRABEiIKHlBMVUdJTl9UQVNLX0lQUUFfUkVBRF9TTkFQU0hPVBACEiIKHlBMVUdJTl9UQVNLX01FRElBX1VOTE9DS19QUk9CRRADKrwCCgxBdmFpbGFiaWxpdHkSHAoYQVZBSUxBQklMSVRZX1VOU1BFQ0lGSUVEEAASFgoSQVZBSUxBQklMSVRZX1JFQURZEAESHgoaQVZBSUxBQklMSVRZX1JPT1RfUkVRVUlSRUQQAhIkCiBBVkFJTEFCSUxJVFlfSE9TVF9TRVRVUF9SRVFVSVJFRBADEiQKIEFWQUlMQUJJTElUWV9TQU5EQk9YX1VOQVZBSUxBQkxFEAQSIQodQVZBSUxBQklMSVRZX1RBU0tfVU5TVVBQT1JURUQQBRIgChxBVkFJTEFCSUxJVFlfUFJPQkVTX0RJU0FCTEVEEAYSIwofQVZBSUxBQklMSVRZX1BBTkVMX0tFWV9SRVFVSVJFRBAHEiAKHEFWQUlMQUJJTElUWV9FWFBPUlRfUkVRVUlSRUQQCCqiAQoQUHJvYmVQb2xpY3lTdGF0ZRIiCh5QUk9CRV9QT0xJQ1lfU1RBVEVfVU5TUEVDSUZJRUQQABIeChpQUk9CRV9QT0xJQ1lfU1RBVEVfRU5BQkxFRBABEh8KG1BST0JFX1BPTElDWV9TVEFURV9ESVNBQkxFRBACEikKJVBST0JFX1BPTElDWV9TVEFURV9QQU5FTF9LRVlfUkVRVUlSRUQQAyqoAQoKSm9iT3V0Y29tZRIbChdKT0JfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhkKFUpPQl9PVVRDT01FX1NVQ0NFRURFRBABEhYKEkpPQl9PVVRDT01FX0RFTklFRBACEhYKEkpPQl9PVVRDT01FX0ZBSUxFRBADEhkKFUpPQl9PVVRDT01FX0NBTkNFTExFRBAEEhcKE0pPQl9PVVRDT01FX0VYUElSRUQQBSrgAQoISm9iRXJyb3ISGQoVSk9CX0VSUk9SX1VOU1BFQ0lGSUVEEAASJQohSk9CX0VSUk9SX0xPQ0FMX0FQUFJPVkFMX1JFUVVJUkVEEAESHgoaSk9CX0VSUk9SX1RBU0tfVU5TVVBQT1JURUQQAhIaChZKT0JfRVJST1JfUFJPQkVfRkFJTEVEEAMSHAoYSk9CX0VSUk9SX0lOVkFMSURfUkVTVUxUEAQSFwoTSk9CX0VSUk9SX0NBTkNFTExFRBAFEh8KG0pPQl9FUlJPUl9ERUFETElORV9FWENFRURFRBAGKuMBChFNZWRpYVVubG9ja1N0YXR1cxIjCh9NRURJQV9VTkxPQ0tfU1RBVFVTX1VOU1BFQ0lGSUVEEAASIQodTUVESUFfVU5MT0NLX1NUQVRVU19BVkFJTEFCTEUQARIjCh9NRURJQV9VTkxPQ0tfU1RBVFVTX1VOQVZBSUxBQkxFEAISIgoeTUVESUFfVU5MT0NLX1NUQVRVU19SRVNUUklDVEVEEAMSHgoaTUVESUFfVU5MT0NLX1NUQVRVU19CQU5ORUQQBBIdChlNRURJQV9VTkxPQ0tfU1RBVFVTX0VSUk9SEAUy8QQKEFBsdWdpbkpvYlNlcnZpY2USbgoPTGVhc2VQbHVnaW5Kb2JzEisua29tYXJpLnBsdWdpbmpvYi52MS5MZWFzZVBsdWdpbkpvYnNSZXF1ZXN0Giwua29tYXJpLnBsdWdpbmpvYi52MS5MZWFzZVBsdWdpbkpvYnNSZXNwb25zZTABEmwKD1JlcG9ydFBsdWdpbkpvYhIrLmtvbWFyaS5wbHVnaW5qb2IudjEuUmVwb3J0UGx1Z2luSm9iUmVxdWVzdBosLmtvbWFyaS5wbHVnaW5qb2IudjEuUmVwb3J0UGx1Z2luSm9iUmVzcG9uc2USfQoTR2V0UGx1Z2luSm9iVGFyZ2V0cxIvLmtvbWFyaS5wbHVnaW5qb2IudjEuR2V0UGx1Z2luSm9iVGFyZ2V0c1JlcXVlc3QaMC5rb21hcmkucGx1Z2luam9iLnYxLkdldFBsdWdpbkpvYlRhcmdldHNSZXNwb25zZSIDkAIBEoUBChVXYXRjaFBsdWdpbkpvYlRhcmdldHMSMS5rb21hcmkucGx1Z2luam9iLnYxLldhdGNoUGx1Z2luSm9iVGFyZ2V0c1JlcXVlc3QaMi5rb21hcmkucGx1Z2luam9iLnYxLldhdGNoUGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlIgOQAgEwARJ4ChNTZXRQbHVnaW5Kb2JUYXJnZXRzEi8ua29tYXJpLnBsdWdpbmpvYi52MS5TZXRQbHVnaW5Kb2JUYXJnZXRzUmVxdWVzdBowLmtvbWFyaS5wbHVnaW5qb2IudjEuU2V0UGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlQuEBChdjb20ua29tYXJpLnBsdWdpbmpvYi52MUIOUGx1Z2luam9iUHJvdG9QAVpIZ2l0aHViLmNvbS9yMTEyMzQ1Njcva29tYXJpLXByb3RvL2dlbi9nby9rb21hcmkvcGx1Z2luam9iL3YxO3BsdWdpbmpvYnYxogIDS1BYqgITS29tYXJpLlBsdWdpbmpvYi5WMcoCE0tvbWFyaVxQbHVnaW5qb2JcVjHiAh9Lb21hcmlcUGx1Z2luam9iXFYxXEdQQk1ldGFkYXRh6gIVS29tYXJpOjpQbHVnaW5qb2I6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_komari_common_v1_common, file_komari_security_v1_security]);
+  fileDesc("CiNrb21hcmkvcGx1Z2luam9iL3YxL3BsdWdpbmpvYi5wcm90bxITa29tYXJpLnBsdWdpbmpvYi52MSJ0Cg1UYXNrUmVhZGluZXNzEioKBHRhc2sYASABKAsyHC5rb21hcmkucGx1Z2luam9iLnYxLlRhc2tSZWYSNwoKZGlhZ25vc3RpYxgCIAEoDjIjLmtvbWFyaS5wbHVnaW5qb2IudjEuVGFza0RpYWdub3N0aWMiKAoHVGFza1JlZhIMCgRuYW1lGAEgASgJEg8KB3ZlcnNpb24YAiABKA0iqQEKC1BsdWdpbkdyYW50EhEKCXBsdWdpbl9pZBgBIAEoCRIWCg5wYWNrYWdlX3NoYTI1NhgCIAEoCRItCgR0YXNrGAMgASgOMh8ua29tYXJpLnBsdWdpbmpvYi52MS5QbHVnaW5UYXNrEhAKCGdyYW50X2lkGAQgASgJEi4KCHRhc2tfcmVmGAUgASgLMhwua29tYXJpLnBsdWdpbmpvYi52MS5UYXNrUmVmIqwCChZMZWFzZVBsdWdpbkpvYnNSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhgKEHN0cmVhbV9jaGFsbGVuZ2UYAiABKAwSNwoMYXZhaWxhYmlsaXR5GAMgASgOMiEua29tYXJpLnBsdWdpbmpvYi52MS5BdmFpbGFiaWxpdHkSMAoGZ3JhbnRzGAQgAygLMiAua29tYXJpLnBsdWdpbmpvYi52MS5QbHVnaW5HcmFudBI4Cg9zdXBwb3J0ZWRfdGFza3MYBSADKA4yHy5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpblRhc2sSQQoJdmVyc2lvbmVkGAYgASgLMi4ua29tYXJpLnBsdWdpbmpvYi52MS5WZXJzaW9uZWRUYXNrQ2FwYWJpbGl0aWVzIpMDChlWZXJzaW9uZWRUYXNrQ2FwYWJpbGl0aWVzEjUKD3N1cHBvcnRlZF90YXNrcxgBIAMoCzIcLmtvbWFyaS5wbHVnaW5qb2IudjEuVGFza1JlZhIwCgZncmFudHMYAiADKAsyIC5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkdyYW50EjIKDHBvbGljeV90YXNrcxgDIAMoCzIcLmtvbWFyaS5wbHVnaW5qb2IudjEuVGFza1JlZhIUCgxleHBvcnRfbmFtZXMYBCADKAkSQQoScHJvYmVfcG9saWN5X3N0YXRlGAUgASgOMiUua29tYXJpLnBsdWdpbmpvYi52MS5Qcm9iZVBvbGljeVN0YXRlEkIKEnNhbmRib3hfZGlhZ25vc3RpYxgGIAEoDjImLmtvbWFyaS5wbHVnaW5qb2IudjEuU2FuZGJveERpYWdub3N0aWMSPAoQdGFza19kaWFnbm9zdGljcxgHIAMoCzIiLmtvbWFyaS5wbHVnaW5qb2IudjEuVGFza1JlYWRpbmVzcyK3AQoXTGVhc2VQbHVnaW5Kb2JzUmVzcG9uc2USNwoFbGVhc2UYASABKAsyJi5rb21hcmkucGx1Z2luam9iLnYxLlNpZ25lZFBsdWdpbkxlYXNlSAASRQoMY2FuY2VsbGF0aW9uGAIgASgLMi0ua29tYXJpLnBsdWdpbmpvYi52MS5TaWduZWRQbHVnaW5DYW5jZWxsYXRpb25IABITCgloZWFydGJlYXQYAyABKAhIAEIHCgVmcmFtZSJ6ChFTaWduZWRQbHVnaW5MZWFzZRIvCgVsZWFzZRgBIAEoCzIgLmtvbWFyaS5wbHVnaW5qb2IudjEuUGx1Z2luTGVhc2USNAoIZW52ZWxvcGUYAiABKAsyIi5rb21hcmkuc2VjdXJpdHkudjEuU2lnbmVkRW52ZWxvcGUijwEKGFNpZ25lZFBsdWdpbkNhbmNlbGxhdGlvbhI9CgxjYW5jZWxsYXRpb24YASABKAsyJy5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkNhbmNlbGxhdGlvbhI0CghlbnZlbG9wZRgCIAEoCzIiLmtvbWFyaS5zZWN1cml0eS52MS5TaWduZWRFbnZlbG9wZSL2AwoLUGx1Z2luTGVhc2USEAoIYWdlbnRfaWQYASABKAkSGAoQc3RyZWFtX2NoYWxsZW5nZRgCIAEoDBIOCgZqb2JfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSLwoFZ3JhbnQYBSABKAsyIC5rb21hcmkucGx1Z2luam9iLnYxLlBsdWdpbkdyYW50EhoKEnJ1bnRpbWVfZ2VuZXJhdGlvbhgGIAEoBBIsCghkZWFkbGluZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRgoQY3B1X3N0ZWFsX3NhbXBsZRgIIAEoCzIqLmtvbWFyaS5wbHVnaW5qb2IudjEuQ3B1U3RlYWxTYW1wbGVSZXF1ZXN0SAASSgoSaXBxYV9yZWFkX3NuYXBzaG90GAkgASgLMiwua29tYXJpLnBsdWdpbmpvYi52MS5JcHFhUmVhZFNuYXBzaG90UmVxdWVzdEgAEkoKEm1lZGlhX3VubG9ja19wcm9iZRgKIAEoCzIsLmtvbWFyaS5wbHVnaW5qb2IudjEuTWVkaWFVbmxvY2tQcm9iZVJlcXVlc3RIABIcCg90YXNrX3BhcmFtZXRlcnMYCyABKAxIAYgBAUIMCgpwYXJhbWV0ZXJzQhIKEF90YXNrX3BhcmFtZXRlcnMiFwoVQ3B1U3RlYWxTYW1wbGVSZXF1ZXN0IhkKF0lwcWFSZWFkU25hcHNob3RSZXF1ZXN0IjoKF01lZGlhVW5sb2NrUHJvYmVSZXF1ZXN0Eg8KB2lwX21vZGUYASABKA0SDgoGZ3JvdXBzGAIgAygNIkUKElBsdWdpbkNhbmNlbGxhdGlvbhIvCgVsZWFzZRgBIAEoCzIgLmtvbWFyaS5wbHVnaW5qb2IudjEuUGx1Z2luTGVhc2UicQoUQ3B1U3RlYWxTYW1wbGVSZXN1bHQSLwoLb2JzZXJ2ZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKC3N0ZWFsX3RpY2tzGAIgASgEEhMKC3RvdGFsX3RpY2tzGAMgASgEImAKFklwcWFSZWFkU25hcHNob3RSZXN1bHQSLwoLb2JzZXJ2ZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDXNuYXBzaG90X2pzb24YAiABKAkipwEKGE1lZGlhVW5sb2NrU2VydmljZVJlc3VsdBINCgVncm91cBgBIAEoDRIRCglpcF9mYW1pbHkYAiABKA0SDwoHc2VydmljZRgDIAEoCRI2CgZzdGF0dXMYBCABKA4yJi5rb21hcmkucGx1Z2luam9iLnYxLk1lZGlhVW5sb2NrU3RhdHVzEg4KBnJlZ2lvbhgFIAEoCRIQCghzdWJncm91cBgGIAEoCSKKAQoWTWVkaWFVbmxvY2tQcm9iZVJlc3VsdBIvCgtvYnNlcnZlZF9hdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPwoIc2VydmljZXMYAiADKAsyLS5rb21hcmkucGx1Z2luam9iLnYxLk1lZGlhVW5sb2NrU2VydmljZVJlc3VsdCLXAwoWUmVwb3J0UGx1Z2luSm9iUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIYChBzdHJlYW1fY2hhbGxlbmdlGAIgASgMEg4KBmpvYl9pZBgDIAEoCRIQCghsZWFzZV9pZBgEIAEoCRIwCgdvdXRjb21lGAUgASgOMh8ua29tYXJpLnBsdWdpbmpvYi52MS5Kb2JPdXRjb21lEkUKEGNwdV9zdGVhbF9zYW1wbGUYBiABKAsyKS5rb21hcmkucGx1Z2luam9iLnYxLkNwdVN0ZWFsU2FtcGxlUmVzdWx0SAASSQoSaXBxYV9yZWFkX3NuYXBzaG90GAcgASgLMisua29tYXJpLnBsdWdpbmpvYi52MS5JcHFhUmVhZFNuYXBzaG90UmVzdWx0SAASSQoSbWVkaWFfdW5sb2NrX3Byb2JlGAggASgLMisua29tYXJpLnBsdWdpbmpvYi52MS5NZWRpYVVubG9ja1Byb2JlUmVzdWx0SAASGAoLdGFza19yZXN1bHQYCSABKAxIAYgBARIsCgVlcnJvchgKIAEoDjIdLmtvbWFyaS5wbHVnaW5qb2IudjEuSm9iRXJyb3JCCAoGcmVzdWx0Qg4KDF90YXNrX3Jlc3VsdCIZChdSZXBvcnRQbHVnaW5Kb2JSZXNwb25zZSIvChpHZXRQbHVnaW5Kb2JUYXJnZXRzUmVxdWVzdBIRCglwbHVnaW5faWQYASABKAkiMQocV2F0Y2hQbHVnaW5Kb2JUYXJnZXRzUmVxdWVzdBIRCglwbHVnaW5faWQYASABKAkiYwodV2F0Y2hQbHVnaW5Kb2JUYXJnZXRzUmVzcG9uc2USQgoIc25hcHNob3QYASABKAsyMC5rb21hcmkucGx1Z2luam9iLnYxLkdldFBsdWdpbkpvYlRhcmdldHNSZXNwb25zZSJ+ChtHZXRQbHVnaW5Kb2JUYXJnZXRzUmVzcG9uc2USFgoOcGFja2FnZV9zaGEyNTYYASABKAkSNQoHdGFyZ2V0cxgCIAMoCzIkLmtvbWFyaS5wbHVnaW5qb2IudjEuUGx1Z2luSm9iVGFyZ2V0EhAKCHJldmlzaW9uGAMgASgEIpMCCg9QbHVnaW5Kb2JUYXJnZXQSEAoIYWdlbnRfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghzZWxlY3RlZBgDIAEoCBI3CgxhdmFpbGFiaWxpdHkYBCABKA4yIS5rb21hcmkucGx1Z2luam9iLnYxLkF2YWlsYWJpbGl0eRIYChBsb2NhbGx5X2FwcHJvdmVkGAUgASgIEjcKBXRhc2tzGAYgAygLMigua29tYXJpLnBsdWdpbmpvYi52MS5QbHVnaW5Kb2JUYXNrU3RhdHVzEkIKEnNhbmRib3hfZGlhZ25vc3RpYxgHIAEoDjImLmtvbWFyaS5wbHVnaW5qb2IudjEuU2FuZGJveERpYWdub3N0aWMinQIKE1BsdWdpbkpvYlRhc2tTdGF0dXMSDAoEdGFzaxgBIAEoCRIPCgd2ZXJzaW9uGAIgASgNEjcKDGF2YWlsYWJpbGl0eRgDIAEoDjIhLmtvbWFyaS5wbHVnaW5qb2IudjEuQXZhaWxhYmlsaXR5EhgKEGxvY2FsbHlfYXBwcm92ZWQYBCABKAgSFwoPbWlzc2luZ19leHBvcnRzGAUgAygJEjcKCmRpYWdub3N0aWMYBiABKA4yIy5rb21hcmkucGx1Z2luam9iLnYxLlRhc2tEaWFnbm9zdGljEkIKEnNhbmRib3hfZGlhZ25vc3RpYxgHIAEoDjImLmtvbWFyaS5wbHVnaW5qb2IudjEuU2FuZGJveERpYWdub3N0aWMiqwEKGlNldFBsdWdpbkpvYlRhcmdldHNSZXF1ZXN0EhEKCXBsdWdpbl9pZBgBIAEoCRIWCg5wYWNrYWdlX3NoYTI1NhgCIAEoCRIRCglhZ2VudF9pZHMYAyADKAkSGQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKAQSNAoKdHdvX2ZhY3RvchgFIAEoCzIgLmtvbWFyaS5jb21tb24udjEuVHdvRmFjdG9yUHJvb2YiHQobU2V0UGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlKpMBCgpQbHVnaW5UYXNrEhsKF1BMVUdJTl9UQVNLX1VOU1BFQ0lGSUVEEAASIAocUExVR0lOX1RBU0tfQ1BVX1NURUFMX1NBTVBMRRABEiIKHlBMVUdJTl9UQVNLX0lQUUFfUkVBRF9TTkFQU0hPVBACEiIKHlBMVUdJTl9UQVNLX01FRElBX1VOTE9DS19QUk9CRRADKrwCCgxBdmFpbGFiaWxpdHkSHAoYQVZBSUxBQklMSVRZX1VOU1BFQ0lGSUVEEAASFgoSQVZBSUxBQklMSVRZX1JFQURZEAESHgoaQVZBSUxBQklMSVRZX1JPT1RfUkVRVUlSRUQQAhIkCiBBVkFJTEFCSUxJVFlfSE9TVF9TRVRVUF9SRVFVSVJFRBADEiQKIEFWQUlMQUJJTElUWV9TQU5EQk9YX1VOQVZBSUxBQkxFEAQSIQodQVZBSUxBQklMSVRZX1RBU0tfVU5TVVBQT1JURUQQBRIgChxBVkFJTEFCSUxJVFlfUFJPQkVTX0RJU0FCTEVEEAYSIwofQVZBSUxBQklMSVRZX1BBTkVMX0tFWV9SRVFVSVJFRBAHEiAKHEFWQUlMQUJJTElUWV9FWFBPUlRfUkVRVUlSRUQQCCqiAQoQUHJvYmVQb2xpY3lTdGF0ZRIiCh5QUk9CRV9QT0xJQ1lfU1RBVEVfVU5TUEVDSUZJRUQQABIeChpQUk9CRV9QT0xJQ1lfU1RBVEVfRU5BQkxFRBABEh8KG1BST0JFX1BPTElDWV9TVEFURV9ESVNBQkxFRBACEikKJVBST0JFX1BPTElDWV9TVEFURV9QQU5FTF9LRVlfUkVRVUlSRUQQAyqiAgoRU2FuZGJveERpYWdub3N0aWMSIgoeU0FOREJPWF9ESUFHTk9TVElDX1VOU1BFQ0lGSUVEEAASJAogU0FOREJPWF9ESUFHTk9TVElDX0JXUkFQX01JU1NJTkcQARIoCiRTQU5EQk9YX0RJQUdOT1NUSUNfVVNFUk5TX1JFU1RSSUNURUQQAhIpCiVTQU5EQk9YX0RJQUdOT1NUSUNfSE9TVF9UT09MX09VVERBVEVEEAMSJQohU0FOREJPWF9ESUFHTk9TVElDX1VOVFJVU1RFRF9QQVRIEAQSIgoeU0FOREJPWF9ESUFHTk9TVElDX05PTl9TWVNURU1EEAUSIwofU0FOREJPWF9ESUFHTk9TVElDX0NIRUNLX0ZBSUxFRBAGKvcCCg5UYXNrRGlhZ25vc3RpYxIfChtUQVNLX0RJQUdOT1NUSUNfVU5TUEVDSUZJRUQQABIZChVUQVNLX0RJQUdOT1NUSUNfUkVBRFkQARIhCh1UQVNLX0RJQUdOT1NUSUNfQUdFTlRfVE9PX09MRBACEiQKIFRBU0tfRElBR05PU1RJQ19NSVNTSU5HX0FSVElGQUNUEAMSIgoeVEFTS19ESUFHTk9TVElDX01JU1NJTkdfUE9MSUNZEAQSIgoeVEFTS19ESUFHTk9TVElDX01JU1NJTkdfRVhQT1JUEAUSJQohVEFTS19ESUFHTk9TVElDX01JU1NJTkdfQ0FfQlVORExFEAYSJQohVEFTS19ESUFHTk9TVElDX0JXUkFQX1VOU1VQUE9SVEVEEAcSKAokVEFTS19ESUFHTk9TVElDX1BMQVRGT1JNX1VOU1VQUE9SVEVEEAgSIAocVEFTS19ESUFHTk9TVElDX0NIRUNLX0ZBSUxFRBAJKqgBCgpKb2JPdXRjb21lEhsKF0pPQl9PVVRDT01FX1VOU1BFQ0lGSUVEEAASGQoVSk9CX09VVENPTUVfU1VDQ0VFREVEEAESFgoSSk9CX09VVENPTUVfREVOSUVEEAISFgoSSk9CX09VVENPTUVfRkFJTEVEEAMSGQoVSk9CX09VVENPTUVfQ0FOQ0VMTEVEEAQSFwoTSk9CX09VVENPTUVfRVhQSVJFRBAFKuABCghKb2JFcnJvchIZChVKT0JfRVJST1JfVU5TUEVDSUZJRUQQABIlCiFKT0JfRVJST1JfTE9DQUxfQVBQUk9WQUxfUkVRVUlSRUQQARIeChpKT0JfRVJST1JfVEFTS19VTlNVUFBPUlRFRBACEhoKFkpPQl9FUlJPUl9QUk9CRV9GQUlMRUQQAxIcChhKT0JfRVJST1JfSU5WQUxJRF9SRVNVTFQQBBIXChNKT0JfRVJST1JfQ0FOQ0VMTEVEEAUSHwobSk9CX0VSUk9SX0RFQURMSU5FX0VYQ0VFREVEEAYq4wEKEU1lZGlhVW5sb2NrU3RhdHVzEiMKH01FRElBX1VOTE9DS19TVEFUVVNfVU5TUEVDSUZJRUQQABIhCh1NRURJQV9VTkxPQ0tfU1RBVFVTX0FWQUlMQUJMRRABEiMKH01FRElBX1VOTE9DS19TVEFUVVNfVU5BVkFJTEFCTEUQAhIiCh5NRURJQV9VTkxPQ0tfU1RBVFVTX1JFU1RSSUNURUQQAxIeChpNRURJQV9VTkxPQ0tfU1RBVFVTX0JBTk5FRBAEEh0KGU1FRElBX1VOTE9DS19TVEFUVVNfRVJST1IQBTLxBAoQUGx1Z2luSm9iU2VydmljZRJuCg9MZWFzZVBsdWdpbkpvYnMSKy5rb21hcmkucGx1Z2luam9iLnYxLkxlYXNlUGx1Z2luSm9ic1JlcXVlc3QaLC5rb21hcmkucGx1Z2luam9iLnYxLkxlYXNlUGx1Z2luSm9ic1Jlc3BvbnNlMAESbAoPUmVwb3J0UGx1Z2luSm9iEisua29tYXJpLnBsdWdpbmpvYi52MS5SZXBvcnRQbHVnaW5Kb2JSZXF1ZXN0Giwua29tYXJpLnBsdWdpbmpvYi52MS5SZXBvcnRQbHVnaW5Kb2JSZXNwb25zZRJ9ChNHZXRQbHVnaW5Kb2JUYXJnZXRzEi8ua29tYXJpLnBsdWdpbmpvYi52MS5HZXRQbHVnaW5Kb2JUYXJnZXRzUmVxdWVzdBowLmtvbWFyaS5wbHVnaW5qb2IudjEuR2V0UGx1Z2luSm9iVGFyZ2V0c1Jlc3BvbnNlIgOQAgEShQEKFVdhdGNoUGx1Z2luSm9iVGFyZ2V0cxIxLmtvbWFyaS5wbHVnaW5qb2IudjEuV2F0Y2hQbHVnaW5Kb2JUYXJnZXRzUmVxdWVzdBoyLmtvbWFyaS5wbHVnaW5qb2IudjEuV2F0Y2hQbHVnaW5Kb2JUYXJnZXRzUmVzcG9uc2UiA5ACATABEngKE1NldFBsdWdpbkpvYlRhcmdldHMSLy5rb21hcmkucGx1Z2luam9iLnYxLlNldFBsdWdpbkpvYlRhcmdldHNSZXF1ZXN0GjAua29tYXJpLnBsdWdpbmpvYi52MS5TZXRQbHVnaW5Kb2JUYXJnZXRzUmVzcG9uc2VC4QEKF2NvbS5rb21hcmkucGx1Z2luam9iLnYxQg5QbHVnaW5qb2JQcm90b1ABWkhnaXRodWIuY29tL3IxMTIzNDU2Ny9rb21hcmktcHJvdG8vZ2VuL2dvL2tvbWFyaS9wbHVnaW5qb2IvdjE7cGx1Z2luam9idjGiAgNLUFiqAhNLb21hcmkuUGx1Z2luam9iLlYxygITS29tYXJpXFBsdWdpbmpvYlxWMeICH0tvbWFyaVxQbHVnaW5qb2JcVjFcR1BCTWV0YWRhdGHqAhVLb21hcmk6OlBsdWdpbmpvYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_komari_common_v1_common, file_komari_security_v1_security]);
+
+/**
+ * @generated from message komari.pluginjob.v1.TaskReadiness
+ */
+export type TaskReadiness = Message<"komari.pluginjob.v1.TaskReadiness"> & {
+  /**
+   * @generated from field: komari.pluginjob.v1.TaskRef task = 1;
+   */
+  task?: TaskRef | undefined;
+
+  /**
+   * @generated from field: komari.pluginjob.v1.TaskDiagnostic diagnostic = 2;
+   */
+  diagnostic: TaskDiagnostic;
+};
+
+/**
+ * Describes the message komari.pluginjob.v1.TaskReadiness.
+ * Use `create(TaskReadinessSchema)` to create a new message.
+ */
+export const TaskReadinessSchema: GenMessage<TaskReadiness> = /*@__PURE__*/
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 0);
 
 /**
  * Identifies a task's parameter and result schemas within the trusted registry.
@@ -40,7 +62,7 @@ export type TaskRef = Message<"komari.pluginjob.v1.TaskRef"> & {
  * Use `create(TaskRefSchema)` to create a new message.
  */
 export const TaskRefSchema: GenMessage<TaskRef> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 0);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 1);
 
 /**
  * @generated from message komari.pluginjob.v1.PluginGrant
@@ -79,7 +101,7 @@ export type PluginGrant = Message<"komari.pluginjob.v1.PluginGrant"> & {
  * Use `create(PluginGrantSchema)` to create a new message.
  */
 export const PluginGrantSchema: GenMessage<PluginGrant> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 1);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 2);
 
 /**
  * @generated from message komari.pluginjob.v1.LeasePluginJobsRequest
@@ -125,7 +147,7 @@ export type LeasePluginJobsRequest = Message<"komari.pluginjob.v1.LeasePluginJob
  * Use `create(LeasePluginJobsRequestSchema)` to create a new message.
  */
 export const LeasePluginJobsRequestSchema: GenMessage<LeasePluginJobsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 2);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 3);
 
 /**
  * @generated from message komari.pluginjob.v1.VersionedTaskCapabilities
@@ -160,6 +182,18 @@ export type VersionedTaskCapabilities = Message<"komari.pluginjob.v1.VersionedTa
    * @generated from field: komari.pluginjob.v1.ProbePolicyState probe_policy_state = 5;
    */
   probePolicyState: ProbePolicyState;
+
+  /**
+   * Diagnostic only. Omitted when falling back for older panels.
+   *
+   * @generated from field: komari.pluginjob.v1.SandboxDiagnostic sandbox_diagnostic = 6;
+   */
+  sandboxDiagnostic: SandboxDiagnostic;
+
+  /**
+   * @generated from field: repeated komari.pluginjob.v1.TaskReadiness task_diagnostics = 7;
+   */
+  taskDiagnostics: TaskReadiness[];
 };
 
 /**
@@ -167,7 +201,7 @@ export type VersionedTaskCapabilities = Message<"komari.pluginjob.v1.VersionedTa
  * Use `create(VersionedTaskCapabilitiesSchema)` to create a new message.
  */
 export const VersionedTaskCapabilitiesSchema: GenMessage<VersionedTaskCapabilities> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 3);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 4);
 
 /**
  * @generated from message komari.pluginjob.v1.LeasePluginJobsResponse
@@ -202,7 +236,7 @@ export type LeasePluginJobsResponse = Message<"komari.pluginjob.v1.LeasePluginJo
  * Use `create(LeasePluginJobsResponseSchema)` to create a new message.
  */
 export const LeasePluginJobsResponseSchema: GenMessage<LeasePluginJobsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 4);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 5);
 
 /**
  * @generated from message komari.pluginjob.v1.SignedPluginLease
@@ -224,7 +258,7 @@ export type SignedPluginLease = Message<"komari.pluginjob.v1.SignedPluginLease">
  * Use `create(SignedPluginLeaseSchema)` to create a new message.
  */
 export const SignedPluginLeaseSchema: GenMessage<SignedPluginLease> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 5);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 6);
 
 /**
  * @generated from message komari.pluginjob.v1.SignedPluginCancellation
@@ -246,7 +280,7 @@ export type SignedPluginCancellation = Message<"komari.pluginjob.v1.SignedPlugin
  * Use `create(SignedPluginCancellationSchema)` to create a new message.
  */
 export const SignedPluginCancellationSchema: GenMessage<SignedPluginCancellation> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 6);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 7);
 
 /**
  * @generated from message komari.pluginjob.v1.PluginLease
@@ -324,7 +358,7 @@ export type PluginLease = Message<"komari.pluginjob.v1.PluginLease"> & {
  * Use `create(PluginLeaseSchema)` to create a new message.
  */
 export const PluginLeaseSchema: GenMessage<PluginLease> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 7);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 8);
 
 /**
  * @generated from message komari.pluginjob.v1.CpuStealSampleRequest
@@ -337,7 +371,7 @@ export type CpuStealSampleRequest = Message<"komari.pluginjob.v1.CpuStealSampleR
  * Use `create(CpuStealSampleRequestSchema)` to create a new message.
  */
 export const CpuStealSampleRequestSchema: GenMessage<CpuStealSampleRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 8);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 9);
 
 /**
  * @generated from message komari.pluginjob.v1.IpqaReadSnapshotRequest
@@ -350,7 +384,7 @@ export type IpqaReadSnapshotRequest = Message<"komari.pluginjob.v1.IpqaReadSnaps
  * Use `create(IpqaReadSnapshotRequestSchema)` to create a new message.
  */
 export const IpqaReadSnapshotRequestSchema: GenMessage<IpqaReadSnapshotRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 9);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 10);
 
 /**
  * @generated from message komari.pluginjob.v1.MediaUnlockProbeRequest
@@ -376,7 +410,7 @@ export type MediaUnlockProbeRequest = Message<"komari.pluginjob.v1.MediaUnlockPr
  * Use `create(MediaUnlockProbeRequestSchema)` to create a new message.
  */
 export const MediaUnlockProbeRequestSchema: GenMessage<MediaUnlockProbeRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 10);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 11);
 
 /**
  * @generated from message komari.pluginjob.v1.PluginCancellation
@@ -395,7 +429,7 @@ export type PluginCancellation = Message<"komari.pluginjob.v1.PluginCancellation
  * Use `create(PluginCancellationSchema)` to create a new message.
  */
 export const PluginCancellationSchema: GenMessage<PluginCancellation> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 11);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 12);
 
 /**
  * @generated from message komari.pluginjob.v1.CpuStealSampleResult
@@ -422,7 +456,7 @@ export type CpuStealSampleResult = Message<"komari.pluginjob.v1.CpuStealSampleRe
  * Use `create(CpuStealSampleResultSchema)` to create a new message.
  */
 export const CpuStealSampleResultSchema: GenMessage<CpuStealSampleResult> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 12);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 13);
 
 /**
  * @generated from message komari.pluginjob.v1.IpqaReadSnapshotResult
@@ -444,7 +478,7 @@ export type IpqaReadSnapshotResult = Message<"komari.pluginjob.v1.IpqaReadSnapsh
  * Use `create(IpqaReadSnapshotResultSchema)` to create a new message.
  */
 export const IpqaReadSnapshotResultSchema: GenMessage<IpqaReadSnapshotResult> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 13);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 14);
 
 /**
  * @generated from message komari.pluginjob.v1.MediaUnlockServiceResult
@@ -486,7 +520,7 @@ export type MediaUnlockServiceResult = Message<"komari.pluginjob.v1.MediaUnlockS
  * Use `create(MediaUnlockServiceResultSchema)` to create a new message.
  */
 export const MediaUnlockServiceResultSchema: GenMessage<MediaUnlockServiceResult> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 14);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 15);
 
 /**
  * @generated from message komari.pluginjob.v1.MediaUnlockProbeResult
@@ -508,7 +542,7 @@ export type MediaUnlockProbeResult = Message<"komari.pluginjob.v1.MediaUnlockPro
  * Use `create(MediaUnlockProbeResultSchema)` to create a new message.
  */
 export const MediaUnlockProbeResultSchema: GenMessage<MediaUnlockProbeResult> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 15);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 16);
 
 /**
  * @generated from message komari.pluginjob.v1.ReportPluginJobRequest
@@ -581,7 +615,7 @@ export type ReportPluginJobRequest = Message<"komari.pluginjob.v1.ReportPluginJo
  * Use `create(ReportPluginJobRequestSchema)` to create a new message.
  */
 export const ReportPluginJobRequestSchema: GenMessage<ReportPluginJobRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 16);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 17);
 
 /**
  * @generated from message komari.pluginjob.v1.ReportPluginJobResponse
@@ -594,7 +628,7 @@ export type ReportPluginJobResponse = Message<"komari.pluginjob.v1.ReportPluginJ
  * Use `create(ReportPluginJobResponseSchema)` to create a new message.
  */
 export const ReportPluginJobResponseSchema: GenMessage<ReportPluginJobResponse> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 17);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 18);
 
 /**
  * @generated from message komari.pluginjob.v1.GetPluginJobTargetsRequest
@@ -611,7 +645,7 @@ export type GetPluginJobTargetsRequest = Message<"komari.pluginjob.v1.GetPluginJ
  * Use `create(GetPluginJobTargetsRequestSchema)` to create a new message.
  */
 export const GetPluginJobTargetsRequestSchema: GenMessage<GetPluginJobTargetsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 18);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 19);
 
 /**
  * @generated from message komari.pluginjob.v1.WatchPluginJobTargetsRequest
@@ -628,7 +662,7 @@ export type WatchPluginJobTargetsRequest = Message<"komari.pluginjob.v1.WatchPlu
  * Use `create(WatchPluginJobTargetsRequestSchema)` to create a new message.
  */
 export const WatchPluginJobTargetsRequestSchema: GenMessage<WatchPluginJobTargetsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 19);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 20);
 
 /**
  * @generated from message komari.pluginjob.v1.WatchPluginJobTargetsResponse
@@ -645,7 +679,7 @@ export type WatchPluginJobTargetsResponse = Message<"komari.pluginjob.v1.WatchPl
  * Use `create(WatchPluginJobTargetsResponseSchema)` to create a new message.
  */
 export const WatchPluginJobTargetsResponseSchema: GenMessage<WatchPluginJobTargetsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 20);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 21);
 
 /**
  * @generated from message komari.pluginjob.v1.GetPluginJobTargetsResponse
@@ -672,7 +706,7 @@ export type GetPluginJobTargetsResponse = Message<"komari.pluginjob.v1.GetPlugin
  * Use `create(GetPluginJobTargetsResponseSchema)` to create a new message.
  */
 export const GetPluginJobTargetsResponseSchema: GenMessage<GetPluginJobTargetsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 21);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 22);
 
 /**
  * @generated from message komari.pluginjob.v1.PluginJobTarget
@@ -707,6 +741,11 @@ export type PluginJobTarget = Message<"komari.pluginjob.v1.PluginJobTarget"> & {
    * @generated from field: repeated komari.pluginjob.v1.PluginJobTaskStatus tasks = 6;
    */
   tasks: PluginJobTaskStatus[];
+
+  /**
+   * @generated from field: komari.pluginjob.v1.SandboxDiagnostic sandbox_diagnostic = 7;
+   */
+  sandboxDiagnostic: SandboxDiagnostic;
 };
 
 /**
@@ -714,7 +753,7 @@ export type PluginJobTarget = Message<"komari.pluginjob.v1.PluginJobTarget"> & {
  * Use `create(PluginJobTargetSchema)` to create a new message.
  */
 export const PluginJobTargetSchema: GenMessage<PluginJobTarget> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 22);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 23);
 
 /**
  * @generated from message komari.pluginjob.v1.PluginJobTaskStatus
@@ -744,6 +783,16 @@ export type PluginJobTaskStatus = Message<"komari.pluginjob.v1.PluginJobTaskStat
    * @generated from field: repeated string missing_exports = 5;
    */
   missingExports: string[];
+
+  /**
+   * @generated from field: komari.pluginjob.v1.TaskDiagnostic diagnostic = 6;
+   */
+  diagnostic: TaskDiagnostic;
+
+  /**
+   * @generated from field: komari.pluginjob.v1.SandboxDiagnostic sandbox_diagnostic = 7;
+   */
+  sandboxDiagnostic: SandboxDiagnostic;
 };
 
 /**
@@ -751,7 +800,7 @@ export type PluginJobTaskStatus = Message<"komari.pluginjob.v1.PluginJobTaskStat
  * Use `create(PluginJobTaskStatusSchema)` to create a new message.
  */
 export const PluginJobTaskStatusSchema: GenMessage<PluginJobTaskStatus> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 23);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 24);
 
 /**
  * @generated from message komari.pluginjob.v1.SetPluginJobTargetsRequest
@@ -788,7 +837,7 @@ export type SetPluginJobTargetsRequest = Message<"komari.pluginjob.v1.SetPluginJ
  * Use `create(SetPluginJobTargetsRequestSchema)` to create a new message.
  */
 export const SetPluginJobTargetsRequestSchema: GenMessage<SetPluginJobTargetsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 24);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 25);
 
 /**
  * @generated from message komari.pluginjob.v1.SetPluginJobTargetsResponse
@@ -801,7 +850,7 @@ export type SetPluginJobTargetsResponse = Message<"komari.pluginjob.v1.SetPlugin
  * Use `create(SetPluginJobTargetsResponseSchema)` to create a new message.
  */
 export const SetPluginJobTargetsResponseSchema: GenMessage<SetPluginJobTargetsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_pluginjob_v1_pluginjob, 25);
+  messageDesc(file_komari_pluginjob_v1_pluginjob, 26);
 
 /**
  * @generated from enum komari.pluginjob.v1.PluginTask
@@ -924,6 +973,113 @@ export const ProbePolicyStateSchema: GenEnum<ProbePolicyState> = /*@__PURE__*/
   enumDesc(file_komari_pluginjob_v1_pluginjob, 2);
 
 /**
+ * @generated from enum komari.pluginjob.v1.SandboxDiagnostic
+ */
+export enum SandboxDiagnostic {
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_BWRAP_MISSING = 1;
+   */
+  BWRAP_MISSING = 1,
+
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_USERNS_RESTRICTED = 2;
+   */
+  USERNS_RESTRICTED = 2,
+
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_HOST_TOOL_OUTDATED = 3;
+   */
+  HOST_TOOL_OUTDATED = 3,
+
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_UNTRUSTED_PATH = 4;
+   */
+  UNTRUSTED_PATH = 4,
+
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_NON_SYSTEMD = 5;
+   */
+  NON_SYSTEMD = 5,
+
+  /**
+   * @generated from enum value: SANDBOX_DIAGNOSTIC_CHECK_FAILED = 6;
+   */
+  CHECK_FAILED = 6,
+}
+
+/**
+ * Describes the enum komari.pluginjob.v1.SandboxDiagnostic.
+ */
+export const SandboxDiagnosticSchema: GenEnum<SandboxDiagnostic> = /*@__PURE__*/
+  enumDesc(file_komari_pluginjob_v1_pluginjob, 3);
+
+/**
+ * @generated from enum komari.pluginjob.v1.TaskDiagnostic
+ */
+export enum TaskDiagnostic {
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_READY = 1;
+   */
+  READY = 1,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_AGENT_TOO_OLD = 2;
+   */
+  AGENT_TOO_OLD = 2,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_MISSING_ARTIFACT = 3;
+   */
+  MISSING_ARTIFACT = 3,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_MISSING_POLICY = 4;
+   */
+  MISSING_POLICY = 4,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_MISSING_EXPORT = 5;
+   */
+  MISSING_EXPORT = 5,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_MISSING_CA_BUNDLE = 6;
+   */
+  MISSING_CA_BUNDLE = 6,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_BWRAP_UNSUPPORTED = 7;
+   */
+  BWRAP_UNSUPPORTED = 7,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_PLATFORM_UNSUPPORTED = 8;
+   */
+  PLATFORM_UNSUPPORTED = 8,
+
+  /**
+   * @generated from enum value: TASK_DIAGNOSTIC_CHECK_FAILED = 9;
+   */
+  CHECK_FAILED = 9,
+}
+
+/**
+ * Describes the enum komari.pluginjob.v1.TaskDiagnostic.
+ */
+export const TaskDiagnosticSchema: GenEnum<TaskDiagnostic> = /*@__PURE__*/
+  enumDesc(file_komari_pluginjob_v1_pluginjob, 4);
+
+/**
  * @generated from enum komari.pluginjob.v1.JobOutcome
  */
 export enum JobOutcome {
@@ -962,7 +1118,7 @@ export enum JobOutcome {
  * Describes the enum komari.pluginjob.v1.JobOutcome.
  */
 export const JobOutcomeSchema: GenEnum<JobOutcome> = /*@__PURE__*/
-  enumDesc(file_komari_pluginjob_v1_pluginjob, 3);
+  enumDesc(file_komari_pluginjob_v1_pluginjob, 5);
 
 /**
  * Stable diagnostics. Reports never carry command output or host errors here.
@@ -1010,7 +1166,7 @@ export enum JobError {
  * Describes the enum komari.pluginjob.v1.JobError.
  */
 export const JobErrorSchema: GenEnum<JobError> = /*@__PURE__*/
-  enumDesc(file_komari_pluginjob_v1_pluginjob, 4);
+  enumDesc(file_komari_pluginjob_v1_pluginjob, 6);
 
 /**
  * @generated from enum komari.pluginjob.v1.MediaUnlockStatus
@@ -1051,7 +1207,7 @@ export enum MediaUnlockStatus {
  * Describes the enum komari.pluginjob.v1.MediaUnlockStatus.
  */
 export const MediaUnlockStatusSchema: GenEnum<MediaUnlockStatus> = /*@__PURE__*/
-  enumDesc(file_komari_pluginjob_v1_pluginjob, 5);
+  enumDesc(file_komari_pluginjob_v1_pluginjob, 7);
 
 /**
  * PluginJobService transports bounded plugin probes on a dedicated Agent connection.

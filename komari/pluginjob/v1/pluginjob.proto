@@ -48,6 +48,34 @@ enum ProbePolicyState {
   PROBE_POLICY_STATE_PANEL_KEY_REQUIRED = 3;
 }
 
+enum SandboxDiagnostic {
+  SANDBOX_DIAGNOSTIC_UNSPECIFIED = 0;
+  SANDBOX_DIAGNOSTIC_BWRAP_MISSING = 1;
+  SANDBOX_DIAGNOSTIC_USERNS_RESTRICTED = 2;
+  SANDBOX_DIAGNOSTIC_HOST_TOOL_OUTDATED = 3;
+  SANDBOX_DIAGNOSTIC_UNTRUSTED_PATH = 4;
+  SANDBOX_DIAGNOSTIC_NON_SYSTEMD = 5;
+  SANDBOX_DIAGNOSTIC_CHECK_FAILED = 6;
+}
+
+enum TaskDiagnostic {
+  TASK_DIAGNOSTIC_UNSPECIFIED = 0;
+  TASK_DIAGNOSTIC_READY = 1;
+  TASK_DIAGNOSTIC_AGENT_TOO_OLD = 2;
+  TASK_DIAGNOSTIC_MISSING_ARTIFACT = 3;
+  TASK_DIAGNOSTIC_MISSING_POLICY = 4;
+  TASK_DIAGNOSTIC_MISSING_EXPORT = 5;
+  TASK_DIAGNOSTIC_MISSING_CA_BUNDLE = 6;
+  TASK_DIAGNOSTIC_BWRAP_UNSUPPORTED = 7;
+  TASK_DIAGNOSTIC_PLATFORM_UNSUPPORTED = 8;
+  TASK_DIAGNOSTIC_CHECK_FAILED = 9;
+}
+
+message TaskReadiness {
+  TaskRef task = 1;
+  TaskDiagnostic diagnostic = 2;
+}
+
 enum JobOutcome {
   JOB_OUTCOME_UNSPECIFIED = 0;
   JOB_OUTCOME_SUCCEEDED = 1;
@@ -103,6 +131,9 @@ message VersionedTaskCapabilities {
   repeated string export_names = 4;
   // Diagnostic only. Eligibility still requires the advertised task and exports.
   ProbePolicyState probe_policy_state = 5;
+  // Diagnostic only. Omitted when falling back for older panels.
+  SandboxDiagnostic sandbox_diagnostic = 6;
+  repeated TaskReadiness task_diagnostics = 7;
 }
 
 message LeasePluginJobsResponse {
@@ -235,6 +266,7 @@ message PluginJobTarget {
   Availability availability = 4;
   bool locally_approved = 5;
   repeated PluginJobTaskStatus tasks = 6;
+  SandboxDiagnostic sandbox_diagnostic = 7;
 }
 
 message PluginJobTaskStatus {
@@ -243,6 +275,8 @@ message PluginJobTaskStatus {
   Availability availability = 3;
   bool locally_approved = 4;
   repeated string missing_exports = 5;
+  TaskDiagnostic diagnostic = 6;
+  SandboxDiagnostic sandbox_diagnostic = 7;
 }
 
 message SetPluginJobTargetsRequest {
