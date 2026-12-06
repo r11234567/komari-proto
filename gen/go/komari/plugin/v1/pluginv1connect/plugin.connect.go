@@ -42,6 +42,9 @@ const (
 	// PluginServiceGetPluginLogsProcedure is the fully-qualified name of the PluginService's
 	// GetPluginLogs RPC.
 	PluginServiceGetPluginLogsProcedure = "/komari.plugin.v1.PluginService/GetPluginLogs"
+	// PluginServiceClearPluginLogsProcedure is the fully-qualified name of the PluginService's
+	// ClearPluginLogs RPC.
+	PluginServiceClearPluginLogsProcedure = "/komari.plugin.v1.PluginService/ClearPluginLogs"
 	// PluginServiceDeletePluginProcedure is the fully-qualified name of the PluginService's
 	// DeletePlugin RPC.
 	PluginServiceDeletePluginProcedure = "/komari.plugin.v1.PluginService/DeletePlugin"
@@ -57,6 +60,9 @@ const (
 	// PluginServiceDecidePluginPackageProcedure is the fully-qualified name of the PluginService's
 	// DecidePluginPackage RPC.
 	PluginServiceDecidePluginPackageProcedure = "/komari.plugin.v1.PluginService/DecidePluginPackage"
+	// PluginServiceDiscardPluginPackagesProcedure is the fully-qualified name of the PluginService's
+	// DiscardPluginPackages RPC.
+	PluginServiceDiscardPluginPackagesProcedure = "/komari.plugin.v1.PluginService/DiscardPluginPackages"
 	// PluginServiceSetLegacyPluginDataAccessProcedure is the fully-qualified name of the
 	// PluginService's SetLegacyPluginDataAccess RPC.
 	PluginServiceSetLegacyPluginDataAccessProcedure = "/komari.plugin.v1.PluginService/SetLegacyPluginDataAccess"
@@ -67,11 +73,13 @@ type PluginServiceClient interface {
 	ListPlugins(context.Context, *connect.Request[v1.ListPluginsRequest]) (*connect.Response[v1.ListPluginsResponse], error)
 	SetPluginEnabled(context.Context, *connect.Request[v1.SetPluginEnabledRequest]) (*connect.Response[v1.SetPluginEnabledResponse], error)
 	GetPluginLogs(context.Context, *connect.Request[v1.GetPluginLogsRequest]) (*connect.Response[v1.GetPluginLogsResponse], error)
+	ClearPluginLogs(context.Context, *connect.Request[v1.ClearPluginLogsRequest]) (*connect.Response[v1.ClearPluginLogsResponse], error)
 	DeletePlugin(context.Context, *connect.Request[v1.DeletePluginRequest]) (*connect.Response[v1.DeletePluginResponse], error)
 	GetPluginConfiguration(context.Context, *connect.Request[v1.GetPluginConfigurationRequest]) (*connect.Response[v1.GetPluginConfigurationResponse], error)
 	SetPluginConfiguration(context.Context, *connect.Request[v1.SetPluginConfigurationRequest]) (*connect.Response[v1.SetPluginConfigurationResponse], error)
 	ListPluginPackages(context.Context, *connect.Request[v1.ListPluginPackagesRequest]) (*connect.Response[v1.ListPluginPackagesResponse], error)
 	DecidePluginPackage(context.Context, *connect.Request[v1.DecidePluginPackageRequest]) (*connect.Response[v1.DecidePluginPackageResponse], error)
+	DiscardPluginPackages(context.Context, *connect.Request[v1.DiscardPluginPackagesRequest]) (*connect.Response[v1.DiscardPluginPackagesResponse], error)
 	SetLegacyPluginDataAccess(context.Context, *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error)
 }
 
@@ -106,6 +114,12 @@ func NewPluginServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		clearPluginLogs: connect.NewClient[v1.ClearPluginLogsRequest, v1.ClearPluginLogsResponse](
+			httpClient,
+			baseURL+PluginServiceClearPluginLogsProcedure,
+			connect.WithSchema(pluginServiceMethods.ByName("ClearPluginLogs")),
+			connect.WithClientOptions(opts...),
+		),
 		deletePlugin: connect.NewClient[v1.DeletePluginRequest, v1.DeletePluginResponse](
 			httpClient,
 			baseURL+PluginServiceDeletePluginProcedure,
@@ -138,6 +152,12 @@ func NewPluginServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(pluginServiceMethods.ByName("DecidePluginPackage")),
 			connect.WithClientOptions(opts...),
 		),
+		discardPluginPackages: connect.NewClient[v1.DiscardPluginPackagesRequest, v1.DiscardPluginPackagesResponse](
+			httpClient,
+			baseURL+PluginServiceDiscardPluginPackagesProcedure,
+			connect.WithSchema(pluginServiceMethods.ByName("DiscardPluginPackages")),
+			connect.WithClientOptions(opts...),
+		),
 		setLegacyPluginDataAccess: connect.NewClient[v1.SetLegacyPluginDataAccessRequest, v1.SetLegacyPluginDataAccessResponse](
 			httpClient,
 			baseURL+PluginServiceSetLegacyPluginDataAccessProcedure,
@@ -152,11 +172,13 @@ type pluginServiceClient struct {
 	listPlugins               *connect.Client[v1.ListPluginsRequest, v1.ListPluginsResponse]
 	setPluginEnabled          *connect.Client[v1.SetPluginEnabledRequest, v1.SetPluginEnabledResponse]
 	getPluginLogs             *connect.Client[v1.GetPluginLogsRequest, v1.GetPluginLogsResponse]
+	clearPluginLogs           *connect.Client[v1.ClearPluginLogsRequest, v1.ClearPluginLogsResponse]
 	deletePlugin              *connect.Client[v1.DeletePluginRequest, v1.DeletePluginResponse]
 	getPluginConfiguration    *connect.Client[v1.GetPluginConfigurationRequest, v1.GetPluginConfigurationResponse]
 	setPluginConfiguration    *connect.Client[v1.SetPluginConfigurationRequest, v1.SetPluginConfigurationResponse]
 	listPluginPackages        *connect.Client[v1.ListPluginPackagesRequest, v1.ListPluginPackagesResponse]
 	decidePluginPackage       *connect.Client[v1.DecidePluginPackageRequest, v1.DecidePluginPackageResponse]
+	discardPluginPackages     *connect.Client[v1.DiscardPluginPackagesRequest, v1.DiscardPluginPackagesResponse]
 	setLegacyPluginDataAccess *connect.Client[v1.SetLegacyPluginDataAccessRequest, v1.SetLegacyPluginDataAccessResponse]
 }
 
@@ -173,6 +195,11 @@ func (c *pluginServiceClient) SetPluginEnabled(ctx context.Context, req *connect
 // GetPluginLogs calls komari.plugin.v1.PluginService.GetPluginLogs.
 func (c *pluginServiceClient) GetPluginLogs(ctx context.Context, req *connect.Request[v1.GetPluginLogsRequest]) (*connect.Response[v1.GetPluginLogsResponse], error) {
 	return c.getPluginLogs.CallUnary(ctx, req)
+}
+
+// ClearPluginLogs calls komari.plugin.v1.PluginService.ClearPluginLogs.
+func (c *pluginServiceClient) ClearPluginLogs(ctx context.Context, req *connect.Request[v1.ClearPluginLogsRequest]) (*connect.Response[v1.ClearPluginLogsResponse], error) {
+	return c.clearPluginLogs.CallUnary(ctx, req)
 }
 
 // DeletePlugin calls komari.plugin.v1.PluginService.DeletePlugin.
@@ -200,6 +227,11 @@ func (c *pluginServiceClient) DecidePluginPackage(ctx context.Context, req *conn
 	return c.decidePluginPackage.CallUnary(ctx, req)
 }
 
+// DiscardPluginPackages calls komari.plugin.v1.PluginService.DiscardPluginPackages.
+func (c *pluginServiceClient) DiscardPluginPackages(ctx context.Context, req *connect.Request[v1.DiscardPluginPackagesRequest]) (*connect.Response[v1.DiscardPluginPackagesResponse], error) {
+	return c.discardPluginPackages.CallUnary(ctx, req)
+}
+
 // SetLegacyPluginDataAccess calls komari.plugin.v1.PluginService.SetLegacyPluginDataAccess.
 func (c *pluginServiceClient) SetLegacyPluginDataAccess(ctx context.Context, req *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error) {
 	return c.setLegacyPluginDataAccess.CallUnary(ctx, req)
@@ -210,11 +242,13 @@ type PluginServiceHandler interface {
 	ListPlugins(context.Context, *connect.Request[v1.ListPluginsRequest]) (*connect.Response[v1.ListPluginsResponse], error)
 	SetPluginEnabled(context.Context, *connect.Request[v1.SetPluginEnabledRequest]) (*connect.Response[v1.SetPluginEnabledResponse], error)
 	GetPluginLogs(context.Context, *connect.Request[v1.GetPluginLogsRequest]) (*connect.Response[v1.GetPluginLogsResponse], error)
+	ClearPluginLogs(context.Context, *connect.Request[v1.ClearPluginLogsRequest]) (*connect.Response[v1.ClearPluginLogsResponse], error)
 	DeletePlugin(context.Context, *connect.Request[v1.DeletePluginRequest]) (*connect.Response[v1.DeletePluginResponse], error)
 	GetPluginConfiguration(context.Context, *connect.Request[v1.GetPluginConfigurationRequest]) (*connect.Response[v1.GetPluginConfigurationResponse], error)
 	SetPluginConfiguration(context.Context, *connect.Request[v1.SetPluginConfigurationRequest]) (*connect.Response[v1.SetPluginConfigurationResponse], error)
 	ListPluginPackages(context.Context, *connect.Request[v1.ListPluginPackagesRequest]) (*connect.Response[v1.ListPluginPackagesResponse], error)
 	DecidePluginPackage(context.Context, *connect.Request[v1.DecidePluginPackageRequest]) (*connect.Response[v1.DecidePluginPackageResponse], error)
+	DiscardPluginPackages(context.Context, *connect.Request[v1.DiscardPluginPackagesRequest]) (*connect.Response[v1.DiscardPluginPackagesResponse], error)
 	SetLegacyPluginDataAccess(context.Context, *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error)
 }
 
@@ -243,6 +277,12 @@ func NewPluginServiceHandler(svc PluginServiceHandler, opts ...connect.HandlerOp
 		svc.GetPluginLogs,
 		connect.WithSchema(pluginServiceMethods.ByName("GetPluginLogs")),
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	pluginServiceClearPluginLogsHandler := connect.NewUnaryHandler(
+		PluginServiceClearPluginLogsProcedure,
+		svc.ClearPluginLogs,
+		connect.WithSchema(pluginServiceMethods.ByName("ClearPluginLogs")),
 		connect.WithHandlerOptions(opts...),
 	)
 	pluginServiceDeletePluginHandler := connect.NewUnaryHandler(
@@ -277,6 +317,12 @@ func NewPluginServiceHandler(svc PluginServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(pluginServiceMethods.ByName("DecidePluginPackage")),
 		connect.WithHandlerOptions(opts...),
 	)
+	pluginServiceDiscardPluginPackagesHandler := connect.NewUnaryHandler(
+		PluginServiceDiscardPluginPackagesProcedure,
+		svc.DiscardPluginPackages,
+		connect.WithSchema(pluginServiceMethods.ByName("DiscardPluginPackages")),
+		connect.WithHandlerOptions(opts...),
+	)
 	pluginServiceSetLegacyPluginDataAccessHandler := connect.NewUnaryHandler(
 		PluginServiceSetLegacyPluginDataAccessProcedure,
 		svc.SetLegacyPluginDataAccess,
@@ -291,6 +337,8 @@ func NewPluginServiceHandler(svc PluginServiceHandler, opts ...connect.HandlerOp
 			pluginServiceSetPluginEnabledHandler.ServeHTTP(w, r)
 		case PluginServiceGetPluginLogsProcedure:
 			pluginServiceGetPluginLogsHandler.ServeHTTP(w, r)
+		case PluginServiceClearPluginLogsProcedure:
+			pluginServiceClearPluginLogsHandler.ServeHTTP(w, r)
 		case PluginServiceDeletePluginProcedure:
 			pluginServiceDeletePluginHandler.ServeHTTP(w, r)
 		case PluginServiceGetPluginConfigurationProcedure:
@@ -301,6 +349,8 @@ func NewPluginServiceHandler(svc PluginServiceHandler, opts ...connect.HandlerOp
 			pluginServiceListPluginPackagesHandler.ServeHTTP(w, r)
 		case PluginServiceDecidePluginPackageProcedure:
 			pluginServiceDecidePluginPackageHandler.ServeHTTP(w, r)
+		case PluginServiceDiscardPluginPackagesProcedure:
+			pluginServiceDiscardPluginPackagesHandler.ServeHTTP(w, r)
 		case PluginServiceSetLegacyPluginDataAccessProcedure:
 			pluginServiceSetLegacyPluginDataAccessHandler.ServeHTTP(w, r)
 		default:
@@ -324,6 +374,10 @@ func (UnimplementedPluginServiceHandler) GetPluginLogs(context.Context, *connect
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.GetPluginLogs is not implemented"))
 }
 
+func (UnimplementedPluginServiceHandler) ClearPluginLogs(context.Context, *connect.Request[v1.ClearPluginLogsRequest]) (*connect.Response[v1.ClearPluginLogsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.ClearPluginLogs is not implemented"))
+}
+
 func (UnimplementedPluginServiceHandler) DeletePlugin(context.Context, *connect.Request[v1.DeletePluginRequest]) (*connect.Response[v1.DeletePluginResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.DeletePlugin is not implemented"))
 }
@@ -342,6 +396,10 @@ func (UnimplementedPluginServiceHandler) ListPluginPackages(context.Context, *co
 
 func (UnimplementedPluginServiceHandler) DecidePluginPackage(context.Context, *connect.Request[v1.DecidePluginPackageRequest]) (*connect.Response[v1.DecidePluginPackageResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.DecidePluginPackage is not implemented"))
+}
+
+func (UnimplementedPluginServiceHandler) DiscardPluginPackages(context.Context, *connect.Request[v1.DiscardPluginPackagesRequest]) (*connect.Response[v1.DiscardPluginPackagesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("komari.plugin.v1.PluginService.DiscardPluginPackages is not implemented"))
 }
 
 func (UnimplementedPluginServiceHandler) SetLegacyPluginDataAccess(context.Context, *connect.Request[v1.SetLegacyPluginDataAccessRequest]) (*connect.Response[v1.SetLegacyPluginDataAccessResponse], error) {

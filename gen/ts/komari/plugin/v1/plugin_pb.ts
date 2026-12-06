@@ -14,7 +14,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file komari/plugin/v1/plugin.proto.
  */
 export const file_komari_plugin_v1_plugin: GenFile = /*@__PURE__*/
-  fileDesc("Ch1rb21hcmkvcGx1Z2luL3YxL3BsdWdpbi5wcm90bxIQa29tYXJpLnBsdWdpbi52MSIbChlMaXN0UGx1Z2luUGFja2FnZXNSZXF1ZXN0Ik8KGkxpc3RQbHVnaW5QYWNrYWdlc1Jlc3BvbnNlEjEKCHBhY2thZ2VzGAEgAygLMh8ua29tYXJpLnBsdWdpbi52MS5QbHVnaW5QYWNrYWdlIroCCg1QbHVnaW5QYWNrYWdlEigKBnBsdWdpbhgBIAEoCzIYLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luEg4KBmRpZ2VzdBgCIAEoCRIOCgZzb3VyY2UYAyABKAkSGAoQcGVybWlzc2lvbnNfaGFzaBgEIAEoCRIXCg9jcmVhdGVkX2F0X3VuaXgYBSABKAMSGAoQYXBwcm92ZWRfYXRfdW5peBgGIAEoAxITCgthcHByb3ZlZF9ieRgHIAEoCRIPCgdyZXZva2VkGAggASgIEg4KBnN0YXR1cxgJIAEoCRIWCg5jdXJyZW50X2RpZ2VzdBgKIAEoCRJEChJsZWdhY3lfZGF0YV9hY2Nlc3MYCyABKAsyKC5rb21hcmkucGx1Z2luLnYxLkxlZ2FjeVBsdWdpbkRhdGFBY2Nlc3MiYAoWTGVnYWN5UGx1Z2luRGF0YUFjY2VzcxIaChJwcml2YXRlX21vbml0b3JpbmcYASABKAgSGAoQcHVibGljX2FkZHJlc3NlcxgCIAEoCBIQCghyZXZpc2lvbhgDIAEoBCK2AQogU2V0TGVnYWN5UGx1Z2luRGF0YUFjY2Vzc1JlcXVlc3QSEgoKc2hvcnRfbmFtZRgBIAEoCRIOCgZkaWdlc3QYAiABKAkSOAoGYWNjZXNzGAMgASgLMigua29tYXJpLnBsdWdpbi52MS5MZWdhY3lQbHVnaW5EYXRhQWNjZXNzEjQKCnR3b19mYWN0b3IYBCABKAsyIC5rb21hcmkuY29tbW9uLnYxLlR3b0ZhY3RvclByb29mIiMKIVNldExlZ2FjeVBsdWdpbkRhdGFBY2Nlc3NSZXNwb25zZSKnAQoaRGVjaWRlUGx1Z2luUGFja2FnZVJlcXVlc3QSEgoKc2hvcnRfbmFtZRgBIAEoCRIOCgZkaWdlc3QYAiABKAkSHwoXZXhwZWN0ZWRfY3VycmVudF9kaWdlc3QYAyABKAkSDgoGYWN0aW9uGAQgASgJEjQKCnR3b19mYWN0b3IYBSABKAsyIC5rb21hcmkuY29tbW9uLnYxLlR3b0ZhY3RvclByb29mIh0KG0RlY2lkZVBsdWdpblBhY2thZ2VSZXNwb25zZSIUChJMaXN0UGx1Z2luc1JlcXVlc3QiQAoTTGlzdFBsdWdpbnNSZXNwb25zZRIpCgdwbHVnaW5zGAEgAygLMhgua29tYXJpLnBsdWdpbi52MS5QbHVnaW4iXAoXU2V0UGx1Z2luRW5hYmxlZFJlcXVlc3QSEgoKc2hvcnRfbmFtZRgBIAEoCRIPCgdlbmFibGVkGAIgASgIEhwKFHBlcm1pc3Npb25zX2FwcHJvdmVkGAMgASgIIkAKGFNldFBsdWdpbkVuYWJsZWRSZXNwb25zZRIkChxyZXF1aXJlc19wZXJtaXNzaW9uX2FwcHJvdmFsGAEgASgIIioKFEdldFBsdWdpbkxvZ3NSZXF1ZXN0EhIKCnNob3J0X25hbWUYASABKAkiJQoVR2V0UGx1Z2luTG9nc1Jlc3BvbnNlEgwKBGxvZ3MYASABKAkiKQoTRGVsZXRlUGx1Z2luUmVxdWVzdBISCgpzaG9ydF9uYW1lGAEgASgJIhYKFERlbGV0ZVBsdWdpblJlc3BvbnNlIjMKHUdldFBsdWdpbkNvbmZpZ3VyYXRpb25SZXF1ZXN0EhIKCnNob3J0X25hbWUYASABKAkihwEKHkdldFBsdWdpbkNvbmZpZ3VyYXRpb25SZXNwb25zZRI8Cg1jb25maWd1cmF0aW9uGAEgASgLMiUua29tYXJpLnBsdWdpbi52MS5QbHVnaW5Db25maWd1cmF0aW9uEicKBnZhbHVlcxgCIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QiXAodU2V0UGx1Z2luQ29uZmlndXJhdGlvblJlcXVlc3QSEgoKc2hvcnRfbmFtZRgBIAEoCRInCgZ2YWx1ZXMYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0IiAKHlNldFBsdWdpbkNvbmZpZ3VyYXRpb25SZXNwb25zZSKdBAoGUGx1Z2luEhIKCnNob3J0X25hbWUYASABKAkSLQoEbmFtZRgCIAEoCzIfLmtvbWFyaS5wbHVnaW4udjEuTG9jYWxpemVkVGV4dBI0CgtkZXNjcmlwdGlvbhgDIAEoCzIfLmtvbWFyaS5wbHVnaW4udjEuTG9jYWxpemVkVGV4dBIvCgZhdXRob3IYBCABKAsyHy5rb21hcmkucGx1Z2luLnYxLkxvY2FsaXplZFRleHQSDwoHdmVyc2lvbhgFIAEoCRILCgN1cmwYBiABKAkSDAoEaWNvbhgHIAEoCRIhChlrb21hcmlfdmVyc2lvbl9jb25zdHJhaW50GAggASgJEg0KBWVudHJ5GAkgASgJEjgKC3Blcm1pc3Npb25zGAogASgLMiMua29tYXJpLnBsdWdpbi52MS5QbHVnaW5QZXJtaXNzaW9ucxI8Cg1jb25maWd1cmF0aW9uGAsgASgLMiUua29tYXJpLnBsdWdpbi52MS5QbHVnaW5Db25maWd1cmF0aW9uEisKBXBhZ2VzGAwgAygLMhwua29tYXJpLnBsdWdpbi52MS5QbHVnaW5QYWdlEg8KB2VuYWJsZWQYDSABKAgSDwoHcnVubmluZxgOIAEoCBISCgpsYXN0X2Vycm9yGA8gASgJEhMKC2FwaV92ZXJzaW9uGBAgASgNEhsKE3N1cHBvcnRzX2FnZW50X2pvYnMYESABKAginwEKDUxvY2FsaXplZFRleHQSEAoIZmFsbGJhY2sYASABKAkSRwoMdHJhbnNsYXRpb25zGAIgAygLMjEua29tYXJpLnBsdWdpbi52MS5Mb2NhbGl6ZWRUZXh0LlRyYW5zbGF0aW9uc0VudHJ5GjMKEVRyYW5zbGF0aW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEioAIKEVBsdWdpblBlcm1pc3Npb25zEgwKBG5vZGUYASABKAgSGAoQYWxsb3dfc3lzdGVtX3JwYxgCIAEoCBIUCgxhbGxvd19yb3V0ZXMYAyABKAgSEwoLYWxsb3dfaG9va3MYBCABKAgSGQoRYWxsb3dfaHRtbF9pbmplY3QYBSABKAgSEgoKYWxsb3dfZXhlYxgGIAEoCBIUCgxhbGxvd19saXN0ZW4YByABKAgSHQoVYWxsb3dfYWxsX2ZpbGVfYWNjZXNzGAggASgIEhsKE21heF9odHRwX2JvZHlfYnl0ZXMYCSABKAMSHgoWbWF4X2NoaWxkX291dHB1dF9ieXRlcxgKIAEoAxIXCg90aW1lb3V0X3NlY29uZHMYCyABKA0imgEKE1BsdWdpbkNvbmZpZ3VyYXRpb24SDAoEdHlwZRgBIAEoCRIMCgRpY29uGAIgASgJEi0KBG5hbWUYAyABKAsyHy5rb21hcmkucGx1Z2luLnYxLkxvY2FsaXplZFRleHQSOAoFaXRlbXMYBCADKAsyKS5rb21hcmkucGx1Z2luLnYxLlBsdWdpbkNvbmZpZ3VyYXRpb25JdGVtIuQBChdQbHVnaW5Db25maWd1cmF0aW9uSXRlbRILCgNrZXkYASABKAkSLQoEbmFtZRgCIAEoCzIfLmtvbWFyaS5wbHVnaW4udjEuTG9jYWxpemVkVGV4dBIQCghyZXF1aXJlZBgDIAEoCBIMCgR0eXBlGAQgASgJEg8KB29wdGlvbnMYBSABKAkSLQoNZGVmYXVsdF92YWx1ZRgGIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRItCgRoZWxwGAcgASgLMh8ua29tYXJpLnBsdWdpbi52MS5Mb2NhbGl6ZWRUZXh0IocBCgpQbHVnaW5QYWdlEgwKBGZpbGUYASABKAkSLgoFdGl0bGUYAiABKAsyHy5rb21hcmkucGx1Z2luLnYxLkxvY2FsaXplZFRleHQSDAoEaWNvbhgDIAEoCRIMCgR0eXBlGAQgASgJEgsKA3VybBgFIAEoCRISCgp2aXNpYmlsaXR5GAYgASgJMpIICg1QbHVnaW5TZXJ2aWNlEl8KC0xpc3RQbHVnaW5zEiQua29tYXJpLnBsdWdpbi52MS5MaXN0UGx1Z2luc1JlcXVlc3QaJS5rb21hcmkucGx1Z2luLnYxLkxpc3RQbHVnaW5zUmVzcG9uc2UiA5ACARJpChBTZXRQbHVnaW5FbmFibGVkEikua29tYXJpLnBsdWdpbi52MS5TZXRQbHVnaW5FbmFibGVkUmVxdWVzdBoqLmtvbWFyaS5wbHVnaW4udjEuU2V0UGx1Z2luRW5hYmxlZFJlc3BvbnNlEmUKDUdldFBsdWdpbkxvZ3MSJi5rb21hcmkucGx1Z2luLnYxLkdldFBsdWdpbkxvZ3NSZXF1ZXN0Gicua29tYXJpLnBsdWdpbi52MS5HZXRQbHVnaW5Mb2dzUmVzcG9uc2UiA5ACARJdCgxEZWxldGVQbHVnaW4SJS5rb21hcmkucGx1Z2luLnYxLkRlbGV0ZVBsdWdpblJlcXVlc3QaJi5rb21hcmkucGx1Z2luLnYxLkRlbGV0ZVBsdWdpblJlc3BvbnNlEoABChZHZXRQbHVnaW5Db25maWd1cmF0aW9uEi8ua29tYXJpLnBsdWdpbi52MS5HZXRQbHVnaW5Db25maWd1cmF0aW9uUmVxdWVzdBowLmtvbWFyaS5wbHVnaW4udjEuR2V0UGx1Z2luQ29uZmlndXJhdGlvblJlc3BvbnNlIgOQAgESewoWU2V0UGx1Z2luQ29uZmlndXJhdGlvbhIvLmtvbWFyaS5wbHVnaW4udjEuU2V0UGx1Z2luQ29uZmlndXJhdGlvblJlcXVlc3QaMC5rb21hcmkucGx1Z2luLnYxLlNldFBsdWdpbkNvbmZpZ3VyYXRpb25SZXNwb25zZRJ0ChJMaXN0UGx1Z2luUGFja2FnZXMSKy5rb21hcmkucGx1Z2luLnYxLkxpc3RQbHVnaW5QYWNrYWdlc1JlcXVlc3QaLC5rb21hcmkucGx1Z2luLnYxLkxpc3RQbHVnaW5QYWNrYWdlc1Jlc3BvbnNlIgOQAgEScgoTRGVjaWRlUGx1Z2luUGFja2FnZRIsLmtvbWFyaS5wbHVnaW4udjEuRGVjaWRlUGx1Z2luUGFja2FnZVJlcXVlc3QaLS5rb21hcmkucGx1Z2luLnYxLkRlY2lkZVBsdWdpblBhY2thZ2VSZXNwb25zZRKEAQoZU2V0TGVnYWN5UGx1Z2luRGF0YUFjY2VzcxIyLmtvbWFyaS5wbHVnaW4udjEuU2V0TGVnYWN5UGx1Z2luRGF0YUFjY2Vzc1JlcXVlc3QaMy5rb21hcmkucGx1Z2luLnYxLlNldExlZ2FjeVBsdWdpbkRhdGFBY2Nlc3NSZXNwb25zZULJAQoUY29tLmtvbWFyaS5wbHVnaW4udjFCC1BsdWdpblByb3RvUAFaQmdpdGh1Yi5jb20vcjExMjM0NTY3L2tvbWFyaS1wcm90by9nZW4vZ28va29tYXJpL3BsdWdpbi92MTtwbHVnaW52MaICA0tQWKoCEEtvbWFyaS5QbHVnaW4uVjHKAhBLb21hcmlcUGx1Z2luXFYx4gIcS29tYXJpXFBsdWdpblxWMVxHUEJNZXRhZGF0YeoCEktvbWFyaTo6UGx1Z2luOjpWMWIGcHJvdG8z", [file_google_protobuf_struct, file_komari_common_v1_common]);
+  fileDesc("Ch1rb21hcmkvcGx1Z2luL3YxL3BsdWdpbi5wcm90bxIQa29tYXJpLnBsdWdpbi52MSIbChlMaXN0UGx1Z2luUGFja2FnZXNSZXF1ZXN0Ik8KGkxpc3RQbHVnaW5QYWNrYWdlc1Jlc3BvbnNlEjEKCHBhY2thZ2VzGAEgAygLMh8ua29tYXJpLnBsdWdpbi52MS5QbHVnaW5QYWNrYWdlIoQDCg1QbHVnaW5QYWNrYWdlEigKBnBsdWdpbhgBIAEoCzIYLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luEg4KBmRpZ2VzdBgCIAEoCRIOCgZzb3VyY2UYAyABKAkSGAoQcGVybWlzc2lvbnNfaGFzaBgEIAEoCRIXCg9jcmVhdGVkX2F0X3VuaXgYBSABKAMSGAoQYXBwcm92ZWRfYXRfdW5peBgGIAEoAxITCgthcHByb3ZlZF9ieRgHIAEoCRIPCgdyZXZva2VkGAggASgIEg4KBnN0YXR1cxgJIAEoCRIWCg5jdXJyZW50X2RpZ2VzdBgKIAEoCRJEChJsZWdhY3lfZGF0YV9hY2Nlc3MYCyABKAsyKC5rb21hcmkucGx1Z2luLnYxLkxlZ2FjeVBsdWdpbkRhdGFBY2Nlc3MSSAoWYWN0aXZhdGlvbl9kYXRhX2FjY2VzcxgMIAEoCzIoLmtvbWFyaS5wbHVnaW4udjEuTGVnYWN5UGx1Z2luRGF0YUFjY2VzcyJgChZMZWdhY3lQbHVnaW5EYXRhQWNjZXNzEhoKEnByaXZhdGVfbW9uaXRvcmluZxgBIAEoCBIYChBwdWJsaWNfYWRkcmVzc2VzGAIgASgIEhAKCHJldmlzaW9uGAMgASgEIrYBCiBTZXRMZWdhY3lQbHVnaW5EYXRhQWNjZXNzUmVxdWVzdBISCgpzaG9ydF9uYW1lGAEgASgJEg4KBmRpZ2VzdBgCIAEoCRI4CgZhY2Nlc3MYAyABKAsyKC5rb21hcmkucGx1Z2luLnYxLkxlZ2FjeVBsdWdpbkRhdGFBY2Nlc3MSNAoKdHdvX2ZhY3RvchgEIAEoCzIgLmtvbWFyaS5jb21tb24udjEuVHdvRmFjdG9yUHJvb2YiIwohU2V0TGVnYWN5UGx1Z2luRGF0YUFjY2Vzc1Jlc3BvbnNlIuYBChpEZWNpZGVQbHVnaW5QYWNrYWdlUmVxdWVzdBISCgpzaG9ydF9uYW1lGAEgASgJEg4KBmRpZ2VzdBgCIAEoCRIfChdleHBlY3RlZF9jdXJyZW50X2RpZ2VzdBgDIAEoCRIOCgZhY3Rpb24YBCABKAkSNAoKdHdvX2ZhY3RvchgFIAEoCzIgLmtvbWFyaS5jb21tb24udjEuVHdvRmFjdG9yUHJvb2YSPQoKYWN0aXZhdGlvbhgGIAEoCzIpLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luUGFja2FnZUFjdGl2YXRpb24iHQobRGVjaWRlUGx1Z2luUGFja2FnZVJlc3BvbnNlIm8KF1BsdWdpblBhY2thZ2VBY3RpdmF0aW9uEg4KBmVuYWJsZRgBIAEoCBJEChJsZWdhY3lfZGF0YV9hY2Nlc3MYAiABKAsyKC5rb21hcmkucGx1Z2luLnYxLkxlZ2FjeVBsdWdpbkRhdGFBY2Nlc3MiLwocRGlzY2FyZFBsdWdpblBhY2thZ2VzUmVxdWVzdBIPCgdkaWdlc3RzGAEgAygJIh8KHURpc2NhcmRQbHVnaW5QYWNrYWdlc1Jlc3BvbnNlIhQKEkxpc3RQbHVnaW5zUmVxdWVzdCJAChNMaXN0UGx1Z2luc1Jlc3BvbnNlEikKB3BsdWdpbnMYASADKAsyGC5rb21hcmkucGx1Z2luLnYxLlBsdWdpbiJcChdTZXRQbHVnaW5FbmFibGVkUmVxdWVzdBISCgpzaG9ydF9uYW1lGAEgASgJEg8KB2VuYWJsZWQYAiABKAgSHAoUcGVybWlzc2lvbnNfYXBwcm92ZWQYAyABKAgiQAoYU2V0UGx1Z2luRW5hYmxlZFJlc3BvbnNlEiQKHHJlcXVpcmVzX3Blcm1pc3Npb25fYXBwcm92YWwYASABKAgiKgoUR2V0UGx1Z2luTG9nc1JlcXVlc3QSEgoKc2hvcnRfbmFtZRgBIAEoCSIlChVHZXRQbHVnaW5Mb2dzUmVzcG9uc2USDAoEbG9ncxgBIAEoCSIsChZDbGVhclBsdWdpbkxvZ3NSZXF1ZXN0EhIKCnNob3J0X25hbWUYASABKAkiGQoXQ2xlYXJQbHVnaW5Mb2dzUmVzcG9uc2UiUQoTRGVsZXRlUGx1Z2luUmVxdWVzdBISCgpzaG9ydF9uYW1lGAEgASgJEiYKHmtlZXBfY29uZmlndXJhdGlvbl9hbmRfc3RvcmFnZRgCIAEoCCIWChREZWxldGVQbHVnaW5SZXNwb25zZSIzCh1HZXRQbHVnaW5Db25maWd1cmF0aW9uUmVxdWVzdBISCgpzaG9ydF9uYW1lGAEgASgJIocBCh5HZXRQbHVnaW5Db25maWd1cmF0aW9uUmVzcG9uc2USPAoNY29uZmlndXJhdGlvbhgBIAEoCzIlLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luQ29uZmlndXJhdGlvbhInCgZ2YWx1ZXMYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0IlwKHVNldFBsdWdpbkNvbmZpZ3VyYXRpb25SZXF1ZXN0EhIKCnNob3J0X25hbWUYASABKAkSJwoGdmFsdWVzGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCIgCh5TZXRQbHVnaW5Db25maWd1cmF0aW9uUmVzcG9uc2UinQQKBlBsdWdpbhISCgpzaG9ydF9uYW1lGAEgASgJEi0KBG5hbWUYAiABKAsyHy5rb21hcmkucGx1Z2luLnYxLkxvY2FsaXplZFRleHQSNAoLZGVzY3JpcHRpb24YAyABKAsyHy5rb21hcmkucGx1Z2luLnYxLkxvY2FsaXplZFRleHQSLwoGYXV0aG9yGAQgASgLMh8ua29tYXJpLnBsdWdpbi52MS5Mb2NhbGl6ZWRUZXh0Eg8KB3ZlcnNpb24YBSABKAkSCwoDdXJsGAYgASgJEgwKBGljb24YByABKAkSIQoZa29tYXJpX3ZlcnNpb25fY29uc3RyYWludBgIIAEoCRINCgVlbnRyeRgJIAEoCRI4CgtwZXJtaXNzaW9ucxgKIAEoCzIjLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luUGVybWlzc2lvbnMSPAoNY29uZmlndXJhdGlvbhgLIAEoCzIlLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luQ29uZmlndXJhdGlvbhIrCgVwYWdlcxgMIAMoCzIcLmtvbWFyaS5wbHVnaW4udjEuUGx1Z2luUGFnZRIPCgdlbmFibGVkGA0gASgIEg8KB3J1bm5pbmcYDiABKAgSEgoKbGFzdF9lcnJvchgPIAEoCRITCgthcGlfdmVyc2lvbhgQIAEoDRIbChNzdXBwb3J0c19hZ2VudF9qb2JzGBEgASgIIp8BCg1Mb2NhbGl6ZWRUZXh0EhAKCGZhbGxiYWNrGAEgASgJEkcKDHRyYW5zbGF0aW9ucxgCIAMoCzIxLmtvbWFyaS5wbHVnaW4udjEuTG9jYWxpemVkVGV4dC5UcmFuc2xhdGlvbnNFbnRyeRozChFUcmFuc2xhdGlvbnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIqACChFQbHVnaW5QZXJtaXNzaW9ucxIMCgRub2RlGAEgASgIEhgKEGFsbG93X3N5c3RlbV9ycGMYAiABKAgSFAoMYWxsb3dfcm91dGVzGAMgASgIEhMKC2FsbG93X2hvb2tzGAQgASgIEhkKEWFsbG93X2h0bWxfaW5qZWN0GAUgASgIEhIKCmFsbG93X2V4ZWMYBiABKAgSFAoMYWxsb3dfbGlzdGVuGAcgASgIEh0KFWFsbG93X2FsbF9maWxlX2FjY2VzcxgIIAEoCBIbChNtYXhfaHR0cF9ib2R5X2J5dGVzGAkgASgDEh4KFm1heF9jaGlsZF9vdXRwdXRfYnl0ZXMYCiABKAMSFwoPdGltZW91dF9zZWNvbmRzGAsgASgNIpoBChNQbHVnaW5Db25maWd1cmF0aW9uEgwKBHR5cGUYASABKAkSDAoEaWNvbhgCIAEoCRItCgRuYW1lGAMgASgLMh8ua29tYXJpLnBsdWdpbi52MS5Mb2NhbGl6ZWRUZXh0EjgKBWl0ZW1zGAQgAygLMikua29tYXJpLnBsdWdpbi52MS5QbHVnaW5Db25maWd1cmF0aW9uSXRlbSLkAQoXUGx1Z2luQ29uZmlndXJhdGlvbkl0ZW0SCwoDa2V5GAEgASgJEi0KBG5hbWUYAiABKAsyHy5rb21hcmkucGx1Z2luLnYxLkxvY2FsaXplZFRleHQSEAoIcmVxdWlyZWQYAyABKAgSDAoEdHlwZRgEIAEoCRIPCgdvcHRpb25zGAUgASgJEi0KDWRlZmF1bHRfdmFsdWUYBiABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSLQoEaGVscBgHIAEoCzIfLmtvbWFyaS5wbHVnaW4udjEuTG9jYWxpemVkVGV4dCKHAQoKUGx1Z2luUGFnZRIMCgRmaWxlGAEgASgJEi4KBXRpdGxlGAIgASgLMh8ua29tYXJpLnBsdWdpbi52MS5Mb2NhbGl6ZWRUZXh0EgwKBGljb24YAyABKAkSDAoEdHlwZRgEIAEoCRILCgN1cmwYBSABKAkSEgoKdmlzaWJpbGl0eRgGIAEoCTL0CQoNUGx1Z2luU2VydmljZRJfCgtMaXN0UGx1Z2lucxIkLmtvbWFyaS5wbHVnaW4udjEuTGlzdFBsdWdpbnNSZXF1ZXN0GiUua29tYXJpLnBsdWdpbi52MS5MaXN0UGx1Z2luc1Jlc3BvbnNlIgOQAgESaQoQU2V0UGx1Z2luRW5hYmxlZBIpLmtvbWFyaS5wbHVnaW4udjEuU2V0UGx1Z2luRW5hYmxlZFJlcXVlc3QaKi5rb21hcmkucGx1Z2luLnYxLlNldFBsdWdpbkVuYWJsZWRSZXNwb25zZRJlCg1HZXRQbHVnaW5Mb2dzEiYua29tYXJpLnBsdWdpbi52MS5HZXRQbHVnaW5Mb2dzUmVxdWVzdBonLmtvbWFyaS5wbHVnaW4udjEuR2V0UGx1Z2luTG9nc1Jlc3BvbnNlIgOQAgESZgoPQ2xlYXJQbHVnaW5Mb2dzEigua29tYXJpLnBsdWdpbi52MS5DbGVhclBsdWdpbkxvZ3NSZXF1ZXN0Gikua29tYXJpLnBsdWdpbi52MS5DbGVhclBsdWdpbkxvZ3NSZXNwb25zZRJdCgxEZWxldGVQbHVnaW4SJS5rb21hcmkucGx1Z2luLnYxLkRlbGV0ZVBsdWdpblJlcXVlc3QaJi5rb21hcmkucGx1Z2luLnYxLkRlbGV0ZVBsdWdpblJlc3BvbnNlEoABChZHZXRQbHVnaW5Db25maWd1cmF0aW9uEi8ua29tYXJpLnBsdWdpbi52MS5HZXRQbHVnaW5Db25maWd1cmF0aW9uUmVxdWVzdBowLmtvbWFyaS5wbHVnaW4udjEuR2V0UGx1Z2luQ29uZmlndXJhdGlvblJlc3BvbnNlIgOQAgESewoWU2V0UGx1Z2luQ29uZmlndXJhdGlvbhIvLmtvbWFyaS5wbHVnaW4udjEuU2V0UGx1Z2luQ29uZmlndXJhdGlvblJlcXVlc3QaMC5rb21hcmkucGx1Z2luLnYxLlNldFBsdWdpbkNvbmZpZ3VyYXRpb25SZXNwb25zZRJ0ChJMaXN0UGx1Z2luUGFja2FnZXMSKy5rb21hcmkucGx1Z2luLnYxLkxpc3RQbHVnaW5QYWNrYWdlc1JlcXVlc3QaLC5rb21hcmkucGx1Z2luLnYxLkxpc3RQbHVnaW5QYWNrYWdlc1Jlc3BvbnNlIgOQAgEScgoTRGVjaWRlUGx1Z2luUGFja2FnZRIsLmtvbWFyaS5wbHVnaW4udjEuRGVjaWRlUGx1Z2luUGFja2FnZVJlcXVlc3QaLS5rb21hcmkucGx1Z2luLnYxLkRlY2lkZVBsdWdpblBhY2thZ2VSZXNwb25zZRJ4ChVEaXNjYXJkUGx1Z2luUGFja2FnZXMSLi5rb21hcmkucGx1Z2luLnYxLkRpc2NhcmRQbHVnaW5QYWNrYWdlc1JlcXVlc3QaLy5rb21hcmkucGx1Z2luLnYxLkRpc2NhcmRQbHVnaW5QYWNrYWdlc1Jlc3BvbnNlEoQBChlTZXRMZWdhY3lQbHVnaW5EYXRhQWNjZXNzEjIua29tYXJpLnBsdWdpbi52MS5TZXRMZWdhY3lQbHVnaW5EYXRhQWNjZXNzUmVxdWVzdBozLmtvbWFyaS5wbHVnaW4udjEuU2V0TGVnYWN5UGx1Z2luRGF0YUFjY2Vzc1Jlc3BvbnNlQskBChRjb20ua29tYXJpLnBsdWdpbi52MUILUGx1Z2luUHJvdG9QAVpCZ2l0aHViLmNvbS9yMTEyMzQ1Njcva29tYXJpLXByb3RvL2dlbi9nby9rb21hcmkvcGx1Z2luL3YxO3BsdWdpbnYxogIDS1BYqgIQS29tYXJpLlBsdWdpbi5WMcoCEEtvbWFyaVxQbHVnaW5cVjHiAhxLb21hcmlcUGx1Z2luXFYxXEdQQk1ldGFkYXRh6gISS29tYXJpOjpQbHVnaW46OlYxYgZwcm90bzM", [file_google_protobuf_struct, file_komari_common_v1_common]);
 
 /**
  * @generated from message komari.plugin.v1.ListPluginPackagesRequest
@@ -104,6 +104,11 @@ export type PluginPackage = Message<"komari.plugin.v1.PluginPackage"> & {
    * @generated from field: komari.plugin.v1.LegacyPluginDataAccess legacy_data_access = 11;
    */
   legacyDataAccess?: LegacyPluginDataAccess | undefined;
+
+  /**
+   * @generated from field: komari.plugin.v1.LegacyPluginDataAccess activation_data_access = 12;
+   */
+  activationDataAccess?: LegacyPluginDataAccess | undefined;
 };
 
 /**
@@ -215,6 +220,11 @@ export type DecidePluginPackageRequest = Message<"komari.plugin.v1.DecidePluginP
    * @generated from field: komari.common.v1.TwoFactorProof two_factor = 5;
    */
   twoFactor?: TwoFactorProof | undefined;
+
+  /**
+   * @generated from field: komari.plugin.v1.PluginPackageActivation activation = 6;
+   */
+  activation?: PluginPackageActivation | undefined;
 };
 
 /**
@@ -238,6 +248,58 @@ export const DecidePluginPackageResponseSchema: GenMessage<DecidePluginPackageRe
   messageDesc(file_komari_plugin_v1_plugin, 7);
 
 /**
+ * @generated from message komari.plugin.v1.PluginPackageActivation
+ */
+export type PluginPackageActivation = Message<"komari.plugin.v1.PluginPackageActivation"> & {
+  /**
+   * @generated from field: bool enable = 1;
+   */
+  enable: boolean;
+
+  /**
+   * @generated from field: komari.plugin.v1.LegacyPluginDataAccess legacy_data_access = 2;
+   */
+  legacyDataAccess?: LegacyPluginDataAccess | undefined;
+};
+
+/**
+ * Describes the message komari.plugin.v1.PluginPackageActivation.
+ * Use `create(PluginPackageActivationSchema)` to create a new message.
+ */
+export const PluginPackageActivationSchema: GenMessage<PluginPackageActivation> = /*@__PURE__*/
+  messageDesc(file_komari_plugin_v1_plugin, 8);
+
+/**
+ * @generated from message komari.plugin.v1.DiscardPluginPackagesRequest
+ */
+export type DiscardPluginPackagesRequest = Message<"komari.plugin.v1.DiscardPluginPackagesRequest"> & {
+  /**
+   * @generated from field: repeated string digests = 1;
+   */
+  digests: string[];
+};
+
+/**
+ * Describes the message komari.plugin.v1.DiscardPluginPackagesRequest.
+ * Use `create(DiscardPluginPackagesRequestSchema)` to create a new message.
+ */
+export const DiscardPluginPackagesRequestSchema: GenMessage<DiscardPluginPackagesRequest> = /*@__PURE__*/
+  messageDesc(file_komari_plugin_v1_plugin, 9);
+
+/**
+ * @generated from message komari.plugin.v1.DiscardPluginPackagesResponse
+ */
+export type DiscardPluginPackagesResponse = Message<"komari.plugin.v1.DiscardPluginPackagesResponse"> & {
+};
+
+/**
+ * Describes the message komari.plugin.v1.DiscardPluginPackagesResponse.
+ * Use `create(DiscardPluginPackagesResponseSchema)` to create a new message.
+ */
+export const DiscardPluginPackagesResponseSchema: GenMessage<DiscardPluginPackagesResponse> = /*@__PURE__*/
+  messageDesc(file_komari_plugin_v1_plugin, 10);
+
+/**
  * @generated from message komari.plugin.v1.ListPluginsRequest
  */
 export type ListPluginsRequest = Message<"komari.plugin.v1.ListPluginsRequest"> & {
@@ -248,7 +310,7 @@ export type ListPluginsRequest = Message<"komari.plugin.v1.ListPluginsRequest"> 
  * Use `create(ListPluginsRequestSchema)` to create a new message.
  */
 export const ListPluginsRequestSchema: GenMessage<ListPluginsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 8);
+  messageDesc(file_komari_plugin_v1_plugin, 11);
 
 /**
  * @generated from message komari.plugin.v1.ListPluginsResponse
@@ -265,7 +327,7 @@ export type ListPluginsResponse = Message<"komari.plugin.v1.ListPluginsResponse"
  * Use `create(ListPluginsResponseSchema)` to create a new message.
  */
 export const ListPluginsResponseSchema: GenMessage<ListPluginsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 9);
+  messageDesc(file_komari_plugin_v1_plugin, 12);
 
 /**
  * @generated from message komari.plugin.v1.SetPluginEnabledRequest
@@ -292,7 +354,7 @@ export type SetPluginEnabledRequest = Message<"komari.plugin.v1.SetPluginEnabled
  * Use `create(SetPluginEnabledRequestSchema)` to create a new message.
  */
 export const SetPluginEnabledRequestSchema: GenMessage<SetPluginEnabledRequest> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 10);
+  messageDesc(file_komari_plugin_v1_plugin, 13);
 
 /**
  * @generated from message komari.plugin.v1.SetPluginEnabledResponse
@@ -309,7 +371,7 @@ export type SetPluginEnabledResponse = Message<"komari.plugin.v1.SetPluginEnable
  * Use `create(SetPluginEnabledResponseSchema)` to create a new message.
  */
 export const SetPluginEnabledResponseSchema: GenMessage<SetPluginEnabledResponse> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 11);
+  messageDesc(file_komari_plugin_v1_plugin, 14);
 
 /**
  * @generated from message komari.plugin.v1.GetPluginLogsRequest
@@ -326,7 +388,7 @@ export type GetPluginLogsRequest = Message<"komari.plugin.v1.GetPluginLogsReques
  * Use `create(GetPluginLogsRequestSchema)` to create a new message.
  */
 export const GetPluginLogsRequestSchema: GenMessage<GetPluginLogsRequest> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 12);
+  messageDesc(file_komari_plugin_v1_plugin, 15);
 
 /**
  * @generated from message komari.plugin.v1.GetPluginLogsResponse
@@ -343,7 +405,37 @@ export type GetPluginLogsResponse = Message<"komari.plugin.v1.GetPluginLogsRespo
  * Use `create(GetPluginLogsResponseSchema)` to create a new message.
  */
 export const GetPluginLogsResponseSchema: GenMessage<GetPluginLogsResponse> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 13);
+  messageDesc(file_komari_plugin_v1_plugin, 16);
+
+/**
+ * @generated from message komari.plugin.v1.ClearPluginLogsRequest
+ */
+export type ClearPluginLogsRequest = Message<"komari.plugin.v1.ClearPluginLogsRequest"> & {
+  /**
+   * @generated from field: string short_name = 1;
+   */
+  shortName: string;
+};
+
+/**
+ * Describes the message komari.plugin.v1.ClearPluginLogsRequest.
+ * Use `create(ClearPluginLogsRequestSchema)` to create a new message.
+ */
+export const ClearPluginLogsRequestSchema: GenMessage<ClearPluginLogsRequest> = /*@__PURE__*/
+  messageDesc(file_komari_plugin_v1_plugin, 17);
+
+/**
+ * @generated from message komari.plugin.v1.ClearPluginLogsResponse
+ */
+export type ClearPluginLogsResponse = Message<"komari.plugin.v1.ClearPluginLogsResponse"> & {
+};
+
+/**
+ * Describes the message komari.plugin.v1.ClearPluginLogsResponse.
+ * Use `create(ClearPluginLogsResponseSchema)` to create a new message.
+ */
+export const ClearPluginLogsResponseSchema: GenMessage<ClearPluginLogsResponse> = /*@__PURE__*/
+  messageDesc(file_komari_plugin_v1_plugin, 18);
 
 /**
  * @generated from message komari.plugin.v1.DeletePluginRequest
@@ -353,6 +445,11 @@ export type DeletePluginRequest = Message<"komari.plugin.v1.DeletePluginRequest"
    * @generated from field: string short_name = 1;
    */
   shortName: string;
+
+  /**
+   * @generated from field: bool keep_configuration_and_storage = 2;
+   */
+  keepConfigurationAndStorage: boolean;
 };
 
 /**
@@ -360,7 +457,7 @@ export type DeletePluginRequest = Message<"komari.plugin.v1.DeletePluginRequest"
  * Use `create(DeletePluginRequestSchema)` to create a new message.
  */
 export const DeletePluginRequestSchema: GenMessage<DeletePluginRequest> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 14);
+  messageDesc(file_komari_plugin_v1_plugin, 19);
 
 /**
  * @generated from message komari.plugin.v1.DeletePluginResponse
@@ -373,7 +470,7 @@ export type DeletePluginResponse = Message<"komari.plugin.v1.DeletePluginRespons
  * Use `create(DeletePluginResponseSchema)` to create a new message.
  */
 export const DeletePluginResponseSchema: GenMessage<DeletePluginResponse> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 15);
+  messageDesc(file_komari_plugin_v1_plugin, 20);
 
 /**
  * @generated from message komari.plugin.v1.GetPluginConfigurationRequest
@@ -390,7 +487,7 @@ export type GetPluginConfigurationRequest = Message<"komari.plugin.v1.GetPluginC
  * Use `create(GetPluginConfigurationRequestSchema)` to create a new message.
  */
 export const GetPluginConfigurationRequestSchema: GenMessage<GetPluginConfigurationRequest> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 16);
+  messageDesc(file_komari_plugin_v1_plugin, 21);
 
 /**
  * @generated from message komari.plugin.v1.GetPluginConfigurationResponse
@@ -412,7 +509,7 @@ export type GetPluginConfigurationResponse = Message<"komari.plugin.v1.GetPlugin
  * Use `create(GetPluginConfigurationResponseSchema)` to create a new message.
  */
 export const GetPluginConfigurationResponseSchema: GenMessage<GetPluginConfigurationResponse> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 17);
+  messageDesc(file_komari_plugin_v1_plugin, 22);
 
 /**
  * @generated from message komari.plugin.v1.SetPluginConfigurationRequest
@@ -434,7 +531,7 @@ export type SetPluginConfigurationRequest = Message<"komari.plugin.v1.SetPluginC
  * Use `create(SetPluginConfigurationRequestSchema)` to create a new message.
  */
 export const SetPluginConfigurationRequestSchema: GenMessage<SetPluginConfigurationRequest> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 18);
+  messageDesc(file_komari_plugin_v1_plugin, 23);
 
 /**
  * @generated from message komari.plugin.v1.SetPluginConfigurationResponse
@@ -447,7 +544,7 @@ export type SetPluginConfigurationResponse = Message<"komari.plugin.v1.SetPlugin
  * Use `create(SetPluginConfigurationResponseSchema)` to create a new message.
  */
 export const SetPluginConfigurationResponseSchema: GenMessage<SetPluginConfigurationResponse> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 19);
+  messageDesc(file_komari_plugin_v1_plugin, 24);
 
 /**
  * @generated from message komari.plugin.v1.Plugin
@@ -544,7 +641,7 @@ export type Plugin = Message<"komari.plugin.v1.Plugin"> & {
  * Use `create(PluginSchema)` to create a new message.
  */
 export const PluginSchema: GenMessage<Plugin> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 20);
+  messageDesc(file_komari_plugin_v1_plugin, 25);
 
 /**
  * LocalizedText preserves either a manifest fallback string or translations.
@@ -568,7 +665,7 @@ export type LocalizedText = Message<"komari.plugin.v1.LocalizedText"> & {
  * Use `create(LocalizedTextSchema)` to create a new message.
  */
 export const LocalizedTextSchema: GenMessage<LocalizedText> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 21);
+  messageDesc(file_komari_plugin_v1_plugin, 26);
 
 /**
  * @generated from message komari.plugin.v1.PluginPermissions
@@ -635,7 +732,7 @@ export type PluginPermissions = Message<"komari.plugin.v1.PluginPermissions"> & 
  * Use `create(PluginPermissionsSchema)` to create a new message.
  */
 export const PluginPermissionsSchema: GenMessage<PluginPermissions> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 22);
+  messageDesc(file_komari_plugin_v1_plugin, 27);
 
 /**
  * @generated from message komari.plugin.v1.PluginConfiguration
@@ -667,7 +764,7 @@ export type PluginConfiguration = Message<"komari.plugin.v1.PluginConfiguration"
  * Use `create(PluginConfigurationSchema)` to create a new message.
  */
 export const PluginConfigurationSchema: GenMessage<PluginConfiguration> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 23);
+  messageDesc(file_komari_plugin_v1_plugin, 28);
 
 /**
  * @generated from message komari.plugin.v1.PluginConfigurationItem
@@ -714,7 +811,7 @@ export type PluginConfigurationItem = Message<"komari.plugin.v1.PluginConfigurat
  * Use `create(PluginConfigurationItemSchema)` to create a new message.
  */
 export const PluginConfigurationItemSchema: GenMessage<PluginConfigurationItem> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 24);
+  messageDesc(file_komari_plugin_v1_plugin, 29);
 
 /**
  * @generated from message komari.plugin.v1.PluginPage
@@ -756,7 +853,7 @@ export type PluginPage = Message<"komari.plugin.v1.PluginPage"> & {
  * Use `create(PluginPageSchema)` to create a new message.
  */
 export const PluginPageSchema: GenMessage<PluginPage> = /*@__PURE__*/
-  messageDesc(file_komari_plugin_v1_plugin, 25);
+  messageDesc(file_komari_plugin_v1_plugin, 30);
 
 /**
  * PluginService owns typed administration of installed plugins.
@@ -787,6 +884,14 @@ export const PluginService: GenService<{
     methodKind: "unary";
     input: typeof GetPluginLogsRequestSchema;
     output: typeof GetPluginLogsResponseSchema;
+  },
+  /**
+   * @generated from rpc komari.plugin.v1.PluginService.ClearPluginLogs
+   */
+  clearPluginLogs: {
+    methodKind: "unary";
+    input: typeof ClearPluginLogsRequestSchema;
+    output: typeof ClearPluginLogsResponseSchema;
   },
   /**
    * @generated from rpc komari.plugin.v1.PluginService.DeletePlugin
@@ -827,6 +932,14 @@ export const PluginService: GenService<{
     methodKind: "unary";
     input: typeof DecidePluginPackageRequestSchema;
     output: typeof DecidePluginPackageResponseSchema;
+  },
+  /**
+   * @generated from rpc komari.plugin.v1.PluginService.DiscardPluginPackages
+   */
+  discardPluginPackages: {
+    methodKind: "unary";
+    input: typeof DiscardPluginPackagesRequestSchema;
+    output: typeof DiscardPluginPackagesResponseSchema;
   },
   /**
    * @generated from rpc komari.plugin.v1.PluginService.SetLegacyPluginDataAccess
