@@ -11,10 +11,11 @@ import (
 
 const (
 	MaxExecCommandBytes   = 8 << 10
-	MaxExecTimeoutSeconds = 60
-	MaxExecOutputBytes    = 64 << 10
+	MaxExecTimeoutSeconds = 90
+	MaxExecOutputBytes    = 128 << 10
 	MaxExecParameterBytes = 12 << 10
-	MaxExecResultBytes    = 96 << 10
+	MaxExecResultBytes    = 192 << 10
+	MaxExecExportNames    = 8
 )
 
 func validExecCommand(command string, timeoutSeconds uint32) bool {
@@ -26,9 +27,27 @@ func validExecCommand(command string, timeoutSeconds uint32) bool {
 	return timeoutSeconds <= MaxExecTimeoutSeconds
 }
 
+func validExecExportNames(names []string) bool {
+	if len(names) > MaxExecExportNames {
+		return false
+	}
+	seen := make(map[string]struct{}, len(names))
+	for _, name := range names {
+		if !ValidExportName(name) {
+			return false
+		}
+		if _, dup := seen[name]; dup {
+			return false
+		}
+		seen[name] = struct{}{}
+	}
+	return true
+}
+
 func validSandboxOfflineRequest(value proto.Message) bool {
 	req := value.(*pluginjobv1.SandboxExecRequest)
 	return validExecCommand(req.Command, req.TimeoutSeconds) &&
+		len(req.ExportNames) == 0 &&
 		(req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_UNSPECIFIED ||
 			req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_NONE)
 }
@@ -36,6 +55,7 @@ func validSandboxOfflineRequest(value proto.Message) bool {
 func validSandboxNetworkRequest(value proto.Message) bool {
 	req := value.(*pluginjobv1.SandboxExecRequest)
 	return validExecCommand(req.Command, req.TimeoutSeconds) &&
+		validExecExportNames(req.ExportNames) &&
 		(req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_UNSPECIFIED ||
 			req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_EGRESS)
 }

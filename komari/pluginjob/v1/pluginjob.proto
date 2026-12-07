@@ -241,6 +241,7 @@ message SandboxExecRequest {
   string command = 1;
   uint32 timeout_seconds = 2;
   SandboxNetworkMode network_mode = 3;
+  repeated string export_names = 4;
 }
 
 message SandboxExecResult {
@@ -249,6 +250,7 @@ message SandboxExecResult {
   string stdout = 3;
   string stderr = 4;
   bool truncated = 5;
+  bool timed_out = 6;
 }
 
 message HostExecRequest {
@@ -262,6 +264,7 @@ message HostExecResult {
   string stdout = 3;
   string stderr = 4;
   bool truncated = 5;
+  bool timed_out = 6;
 }
 
 message ReportPluginJobRequest {

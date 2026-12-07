@@ -32,20 +32,32 @@ func TestExecTaskContractsValidateRequestsAndResults(t *testing.T) {
 	if err := offline.DecodeParameters(lease, []byte(`{"command":"   "}`)); err == nil {
 		t.Fatal("accepted whitespace command")
 	}
-	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","timeoutSeconds":61}`)); err == nil {
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","timeoutSeconds":91}`)); err == nil {
 		t.Fatal("accepted excessive timeout")
+	}
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","exportNames":["ipqa"]}`)); err == nil {
+		t.Fatal("offline sandbox accepted exportNames")
 	}
 
 	netLease := &pluginjobv1.PluginLease{Grant: &pluginjobv1.PluginGrant{TaskRef: netTask.Key().Ref()}}
-	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","timeoutSeconds":30,"networkMode":"SANDBOX_NETWORK_MODE_EGRESS"}`)); err != nil {
+	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","timeoutSeconds":90,"networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["ipqa","unlock-cache"]}`)); err != nil {
 		t.Fatalf("valid network sandbox request failed: %v", err)
+	}
+	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["ipqa","ipqa"]}`)); err == nil {
+		t.Fatal("network sandbox accepted duplicate exportNames")
+	}
+	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["../bad"]}`)); err == nil {
+		t.Fatal("network sandbox accepted invalid export name")
+	}
+	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["e1","e2","e3","e4","e5","e6","e7","e8","e9"]}`)); err == nil {
+		t.Fatal("network sandbox accepted >8 exportNames")
 	}
 	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"uname","networkMode":"SANDBOX_NETWORK_MODE_NONE"}`)); err == nil {
 		t.Fatal("network sandbox accepted NONE network mode")
 	}
 
 	hostLease := &pluginjobv1.PluginLease{Grant: &pluginjobv1.PluginGrant{TaskRef: hostTask.Key().Ref()}}
-	if err := hostTask.DecodeParameters(hostLease, []byte(`{"command":"systemctl status komari-agent","timeoutSeconds":20}`)); err != nil {
+	if err := hostTask.DecodeParameters(hostLease, []byte(`{"command":"systemctl status komari-agent","timeoutSeconds":90}`)); err != nil {
 		t.Fatalf("valid host exec request failed: %v", err)
 	}
 	if err := hostTask.DecodeParameters(hostLease, []byte(`{"command":"echo \u0000bad"}`)); err == nil {
@@ -57,8 +69,17 @@ func TestExecTaskContractsValidateRequestsAndResults(t *testing.T) {
 		ObservedAt: timestamppb.Now(),
 		ExitCode:   0,
 		Stdout:     "Linux\n",
+		TimedOut:   false,
 	}, true) {
 		t.Fatal("rejected valid sandbox exec result")
+	}
+	if !offline.SetWireResult(report, &pluginjobv1.SandboxExecResult{
+		ObservedAt: timestamppb.Now(),
+		ExitCode:   124,
+		Stdout:     strings.Repeat("a", MaxExecOutputBytes),
+		TimedOut:   true,
+	}, true) {
+		t.Fatal("rejected timed-out 128 KiB sandbox exec result")
 	}
 	if offline.SetWireResult(report, &pluginjobv1.SandboxExecResult{
 		ObservedAt: timestamppb.Now(),
@@ -68,9 +89,10 @@ func TestExecTaskContractsValidateRequestsAndResults(t *testing.T) {
 	}
 	if !hostTask.SetWireResult(report, &pluginjobv1.HostExecResult{
 		ObservedAt: timestamppb.Now(),
-		ExitCode:   1,
+		ExitCode:   124,
 		Stderr:     "failed\n",
+		TimedOut:   true,
 	}, true) {
-		t.Fatal("rejected valid host exec result")
+		t.Fatal("rejected valid timed-out host exec result")
 	}
 }
