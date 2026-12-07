@@ -49,6 +49,15 @@ message PluginPackage {
   string current_digest = 10;
   LegacyPluginDataAccess legacy_data_access = 11;
   LegacyPluginDataAccess activation_data_access = 12;
+  ExecutionTier recommended_execution_tier = 13;
+  ExecutionTier approved_execution_tier = 14;
+}
+
+enum ExecutionTier {
+  EXECUTION_TIER_UNSPECIFIED = 0;
+  EXECUTION_TIER_SANDBOX_OFFLINE = 1;
+  EXECUTION_TIER_SANDBOX_NETWORK = 2;
+  EXECUTION_TIER_HOST_UNSANDBOXED = 3;
 }
 
 message LegacyPluginDataAccess {
@@ -81,6 +90,7 @@ message DecidePluginPackageResponse {}
 message PluginPackageActivation {
   bool enable = 1;
   LegacyPluginDataAccess legacy_data_access = 2;
+  ExecutionTier execution_tier = 3;
 }
 
 message DiscardPluginPackagesRequest {
@@ -165,6 +175,7 @@ message Plugin {
   repeated string legacy_agent_tasks = 20;
   bool requires_split_public_origin = 21;
   repeated string split_origin_capabilities = 22;
+  ExecutionTier execution_tier = 23;
 }
 
 // LocalizedText preserves either a manifest fallback string or translations.

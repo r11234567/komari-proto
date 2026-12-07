@@ -70,6 +70,7 @@ enum TaskDiagnostic {
   TASK_DIAGNOSTIC_PLATFORM_UNSUPPORTED = 8;
   TASK_DIAGNOSTIC_CHECK_FAILED = 9;
   TASK_DIAGNOSTIC_HOST_TOOL_OUTDATED = 10;
+  TASK_DIAGNOSTIC_EGRESS_APPROVAL_REQUIRED = 11;
 }
 
 message TaskReadiness {
@@ -139,6 +140,9 @@ message VersionedTaskCapabilities {
   repeated TaskReadiness task_diagnostics = 7;
   string sandbox_diagnostic_detail = 8;
   bool supports_prepare_plugin = 9;
+  bool sandbox_egress_approved = 10;
+  bool supports_sandbox_exec = 11;
+  bool supports_host_exec = 12;
 }
 
 message LeasePluginJobsResponse {
@@ -227,6 +231,42 @@ message MediaUnlockProbeResult {
   repeated MediaUnlockServiceResult services = 2;
 }
 
+enum SandboxNetworkMode {
+  SANDBOX_NETWORK_MODE_UNSPECIFIED = 0;
+  SANDBOX_NETWORK_MODE_NONE = 1;
+  SANDBOX_NETWORK_MODE_EGRESS = 2;
+}
+
+message SandboxExecRequest {
+  string command = 1;
+  uint32 timeout_seconds = 2;
+  SandboxNetworkMode network_mode = 3;
+  repeated string export_names = 4;
+}
+
+message SandboxExecResult {
+  google.protobuf.Timestamp observed_at = 1;
+  int32 exit_code = 2;
+  string stdout = 3;
+  string stderr = 4;
+  bool truncated = 5;
+  bool timed_out = 6;
+}
+
+message HostExecRequest {
+  string command = 1;
+  uint32 timeout_seconds = 2;
+}
+
+message HostExecResult {
+  google.protobuf.Timestamp observed_at = 1;
+  int32 exit_code = 2;
+  string stdout = 3;
+  string stderr = 4;
+  bool truncated = 5;
+  bool timed_out = 6;
+}
+
 message ReportPluginJobRequest {
   string agent_id = 1;
   bytes stream_challenge = 2;
@@ -262,6 +302,7 @@ message GetPluginJobTargetsResponse {
   string package_sha256 = 1;
   repeated PluginJobTarget targets = 2;
   uint64 revision = 3;
+  uint32 execution_tier = 4;
 }
 
 message PluginJobTarget {
@@ -274,6 +315,9 @@ message PluginJobTarget {
   SandboxDiagnostic sandbox_diagnostic = 7;
   string sandbox_diagnostic_detail = 8;
   bool supports_prepare_plugin = 9;
+  bool sandbox_egress_approved = 10;
+  bool supports_sandbox_exec = 11;
+  bool supports_host_exec = 12;
 }
 
 message PluginJobTaskStatus {
