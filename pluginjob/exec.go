@@ -1,6 +1,8 @@
 package pluginjob
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"strings"
 	"unicode/utf8"
 
@@ -49,6 +51,45 @@ func validExecScratchScope(scope string) bool {
 		}
 	}
 	return true
+}
+
+// NormalizeScratchScope maps any plugin short name into a collision-free
+// identifier accepted by validExecScratchScope.
+func NormalizeScratchScope(pluginID string) string {
+	trimmed := strings.TrimSpace(pluginID)
+	if trimmed == "" {
+		return ""
+	}
+	if validExecScratchScope(trimmed) {
+		return trimmed
+	}
+	var b strings.Builder
+	for i := 0; i < len(trimmed); i++ {
+		c := trimmed[i]
+		switch {
+		case c >= 'A' && c <= 'Z':
+			b.WriteByte(c + ('a' - 'A'))
+		case (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-':
+			b.WriteByte(c)
+		default:
+			b.WriteByte('-')
+		}
+	}
+	prefix := strings.TrimLeft(b.String(), "-")
+	if prefix == "" {
+		prefix = "p"
+	} else if c := prefix[0]; !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+		prefix = "p-" + prefix
+	}
+	if len(prefix) > 48 {
+		prefix = prefix[:48]
+	}
+	prefix = strings.TrimRight(prefix, "-")
+	if prefix == "" {
+		prefix = "p"
+	}
+	sum := sha256.Sum256([]byte(trimmed))
+	return prefix + "-" + hex.EncodeToString(sum[:])[:12]
 }
 
 func validExecExportNames(names []string) bool {

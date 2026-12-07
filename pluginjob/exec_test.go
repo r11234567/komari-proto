@@ -101,4 +101,24 @@ func TestExecTaskContractsValidateRequestsAndResults(t *testing.T) {
 	}, true) {
 		t.Fatal("rejected valid timed-out host exec result")
 	}
+
+	if got := NormalizeScratchScope("unlock-test"); got != "unlock-test" {
+		t.Fatalf("expected valid scope unchanged, got %q", got)
+	}
+	if got := NormalizeScratchScope(""); got != "" {
+		t.Fatalf("expected empty scope for empty input, got %q", got)
+	}
+	upperUnderscore := NormalizeScratchScope("Unlock_Test")
+	lowerHyphen := NormalizeScratchScope("unlock-test")
+	lowerUnderscore := NormalizeScratchScope("unlock_test")
+	if !validExecScratchScope(upperUnderscore) || !validExecScratchScope(lowerUnderscore) {
+		t.Fatalf("normalized scopes not valid: %q / %q", upperUnderscore, lowerUnderscore)
+	}
+	if upperUnderscore == lowerUnderscore || upperUnderscore == lowerHyphen || lowerUnderscore == lowerHyphen {
+		t.Fatalf("expected collision-free normalized scopes, got %q %q %q", upperUnderscore, lowerUnderscore, lowerHyphen)
+	}
+	longScope := NormalizeScratchScope(strings.Repeat("My_Plugin_", 10))
+	if !validExecScratchScope(longScope) || len(longScope) > 64 {
+		t.Fatalf("long normalized scope invalid: %q", longScope)
+	}
 }
