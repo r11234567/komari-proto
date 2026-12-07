@@ -95,6 +95,21 @@ var tasks = [...]Task{
 		validate: validIPQAArchiveResult, checkParameters: validIPQAArchiveRequest, matchResult: matchIPQAArchive,
 		newParameters: func() proto.Message { return &pluginjobv1.IpqaArchiveRequest{} },
 		newResult:     func() proto.Message { return &pluginjobv1.IpqaArchiveResult{} }},
+	{Name: "sandbox.exec", Version: 1, ResultKey: "execution", Timeout: 65 * time.Second, PolicyTask: true,
+		parameterLimit: MaxExecParameterBytes, resultLimit: MaxExecResultBytes,
+		validate: validSandboxExecResult, checkParameters: validSandboxOfflineRequest,
+		newParameters: func() proto.Message { return &pluginjobv1.SandboxExecRequest{} },
+		newResult:     func() proto.Message { return &pluginjobv1.SandboxExecResult{} }},
+	{Name: "sandbox.execNet", Version: 1, ResultKey: "execution", Timeout: 65 * time.Second, PolicyTask: true,
+		parameterLimit: MaxExecParameterBytes, resultLimit: MaxExecResultBytes,
+		validate: validSandboxExecResult, checkParameters: validSandboxNetworkRequest,
+		newParameters: func() proto.Message { return &pluginjobv1.SandboxExecRequest{} },
+		newResult:     func() proto.Message { return &pluginjobv1.SandboxExecResult{} }},
+	{Name: "host.exec", Version: 1, ResultKey: "execution", Timeout: 65 * time.Second,
+		parameterLimit: MaxExecParameterBytes, resultLimit: MaxExecResultBytes,
+		validate: validHostExecResult, checkParameters: validHostExecRequest,
+		newParameters: func() proto.Message { return &pluginjobv1.HostExecRequest{} },
+		newResult:     func() proto.Message { return &pluginjobv1.HostExecResult{} }},
 }
 
 func ByID(id pluginjobv1.PluginTask) (Task, bool) {
