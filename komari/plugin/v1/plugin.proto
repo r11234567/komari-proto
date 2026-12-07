@@ -91,6 +91,7 @@ message PluginPackageActivation {
   bool enable = 1;
   LegacyPluginDataAccess legacy_data_access = 2;
   ExecutionTier execution_tier = 3;
+  bool enable_all_ready_targets = 4;
 }
 
 message DiscardPluginPackagesRequest {
