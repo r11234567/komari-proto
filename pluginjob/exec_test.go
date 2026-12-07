@@ -23,7 +23,7 @@ func TestExecTaskContractsValidateRequestsAndResults(t *testing.T) {
 	}
 
 	lease := &pluginjobv1.PluginLease{Grant: &pluginjobv1.PluginGrant{TaskRef: offline.Key().Ref()}}
-	if err := offline.DecodeParameters(lease, []byte(`{"command":"uname -a","timeoutSeconds":15,"networkMode":"SANDBOX_NETWORK_MODE_NONE"}`)); err != nil {
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"uname -a","timeoutSeconds":15,"networkMode":"SANDBOX_NETWORK_MODE_NONE","scratchScope":"cpu-steal-monitor","exportNames":["ipqa"]}`)); err != nil {
 		t.Fatalf("valid offline sandbox request failed: %v", err)
 	}
 	if err := offline.DecodeParameters(lease, []byte(`{"command":"curl https://example.com","networkMode":"SANDBOX_NETWORK_MODE_EGRESS"}`)); err == nil {
@@ -32,15 +32,21 @@ func TestExecTaskContractsValidateRequestsAndResults(t *testing.T) {
 	if err := offline.DecodeParameters(lease, []byte(`{"command":"   "}`)); err == nil {
 		t.Fatal("accepted whitespace command")
 	}
-	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","timeoutSeconds":91}`)); err == nil {
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","timeoutSeconds":181}`)); err == nil {
 		t.Fatal("accepted excessive timeout")
 	}
-	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","exportNames":["ipqa"]}`)); err == nil {
-		t.Fatal("offline sandbox accepted exportNames")
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","scratchScope":"../etc"}`)); err == nil {
+		t.Fatal("offline sandbox accepted invalid scratchScope")
+	}
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","scratchScope":"UPPER"}`)); err == nil {
+		t.Fatal("offline sandbox accepted uppercase scratchScope")
+	}
+	if err := offline.DecodeParameters(lease, []byte(`{"command":"id","scratchScope":"`+strings.Repeat("a", 65)+`"}`)); err == nil {
+		t.Fatal("offline sandbox accepted oversized scratchScope")
 	}
 
 	netLease := &pluginjobv1.PluginLease{Grant: &pluginjobv1.PluginGrant{TaskRef: netTask.Key().Ref()}}
-	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","timeoutSeconds":90,"networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["ipqa","unlock-cache"]}`)); err != nil {
+	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","timeoutSeconds":180,"networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["ipqa","unlock-cache"],"scratchScope":"unlock-test"}`)); err != nil {
 		t.Fatalf("valid network sandbox request failed: %v", err)
 	}
 	if err := netTask.DecodeParameters(netLease, []byte(`{"command":"curl -s https://example.com","networkMode":"SANDBOX_NETWORK_MODE_EGRESS","exportNames":["ipqa","ipqa"]}`)); err == nil {

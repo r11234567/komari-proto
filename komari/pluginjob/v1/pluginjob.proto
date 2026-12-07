@@ -143,6 +143,7 @@ message VersionedTaskCapabilities {
   bool sandbox_egress_approved = 10;
   bool supports_sandbox_exec = 11;
   bool supports_host_exec = 12;
+  bool sandbox_egress_denied = 13;
 }
 
 message LeasePluginJobsResponse {
@@ -242,6 +243,7 @@ message SandboxExecRequest {
   uint32 timeout_seconds = 2;
   SandboxNetworkMode network_mode = 3;
   repeated string export_names = 4;
+  string scratch_scope = 5;
 }
 
 message SandboxExecResult {
@@ -298,11 +300,18 @@ message WatchPluginJobTargetsResponse {
   GetPluginJobTargetsResponse snapshot = 1;
 }
 
+enum TargetMode {
+  TARGET_MODE_UNSPECIFIED = 0;
+  TARGET_MODE_EXPLICIT = 1;
+  TARGET_MODE_ALL_READY = 2;
+}
+
 message GetPluginJobTargetsResponse {
   string package_sha256 = 1;
   repeated PluginJobTarget targets = 2;
   uint64 revision = 3;
   uint32 execution_tier = 4;
+  TargetMode target_mode = 5;
 }
 
 message PluginJobTarget {
@@ -318,6 +327,7 @@ message PluginJobTarget {
   bool sandbox_egress_approved = 10;
   bool supports_sandbox_exec = 11;
   bool supports_host_exec = 12;
+  bool sandbox_egress_denied = 13;
 }
 
 message PluginJobTaskStatus {
@@ -338,6 +348,7 @@ message SetPluginJobTargetsRequest {
   repeated string agent_ids = 3;
   uint64 expected_revision = 4;
   komari.common.v1.TwoFactorProof two_factor = 5;
+  TargetMode target_mode = 6;
 }
 
 message SetPluginJobTargetsResponse {}

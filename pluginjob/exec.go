@@ -11,7 +11,7 @@ import (
 
 const (
 	MaxExecCommandBytes   = 8 << 10
-	MaxExecTimeoutSeconds = 90
+	MaxExecTimeoutSeconds = 180
 	MaxExecOutputBytes    = 128 << 10
 	MaxExecParameterBytes = 12 << 10
 	MaxExecResultBytes    = 192 << 10
@@ -25,6 +25,30 @@ func validExecCommand(command string, timeoutSeconds uint32) bool {
 		return false
 	}
 	return timeoutSeconds <= MaxExecTimeoutSeconds
+}
+
+func validExecScratchScope(scope string) bool {
+	if scope == "" {
+		return true
+	}
+	if len(scope) > 64 {
+		return false
+	}
+	for i := 0; i < len(scope); i++ {
+		c := scope[i]
+		isLower := c >= 'a' && c <= 'z'
+		isDigit := c >= '0' && c <= '9'
+		if i == 0 {
+			if !isLower && !isDigit {
+				return false
+			}
+			continue
+		}
+		if !isLower && !isDigit && c != '-' {
+			return false
+		}
+	}
+	return true
 }
 
 func validExecExportNames(names []string) bool {
@@ -47,7 +71,8 @@ func validExecExportNames(names []string) bool {
 func validSandboxOfflineRequest(value proto.Message) bool {
 	req := value.(*pluginjobv1.SandboxExecRequest)
 	return validExecCommand(req.Command, req.TimeoutSeconds) &&
-		len(req.ExportNames) == 0 &&
+		validExecExportNames(req.ExportNames) &&
+		validExecScratchScope(req.ScratchScope) &&
 		(req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_UNSPECIFIED ||
 			req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_NONE)
 }
@@ -56,6 +81,7 @@ func validSandboxNetworkRequest(value proto.Message) bool {
 	req := value.(*pluginjobv1.SandboxExecRequest)
 	return validExecCommand(req.Command, req.TimeoutSeconds) &&
 		validExecExportNames(req.ExportNames) &&
+		validExecScratchScope(req.ScratchScope) &&
 		(req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_UNSPECIFIED ||
 			req.NetworkMode == pluginjobv1.SandboxNetworkMode_SANDBOX_NETWORK_MODE_EGRESS)
 }
