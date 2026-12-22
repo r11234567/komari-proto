@@ -77,12 +77,15 @@ type bucket struct {
 	last   time.Time
 }
 
-func (b *bucket) take(now time.Time, perSecond, burst float64) bool {
+func (b *bucket) available(now time.Time, perSecond, burst float64) float64 {
 	if b.last.IsZero() {
-		b.tokens = burst
-	} else {
-		b.tokens = min(burst, b.tokens+now.Sub(b.last).Seconds()*perSecond)
+		return burst
 	}
+	return min(burst, b.tokens+max(0, now.Sub(b.last).Seconds())*perSecond)
+}
+
+func (b *bucket) take(now time.Time, perSecond, burst float64) bool {
+	b.tokens = b.available(now, perSecond, burst)
 	b.last = now
 	if b.tokens < 1 {
 		return false
@@ -117,6 +120,30 @@ func (s *ExchangeServer) budget(peer string, now time.Time) *peerBudget {
 		s.prune(now)
 	}
 	entry := s.peers[peer]
+	if entry == nil && len(s.peers) >= 4096 {
+		s.prune(now)
+	}
+	if entry == nil && len(s.peers) >= 4096 {
+		var victim string
+		var victimLast time.Time
+		var oldest string
+		var oldestLast time.Time
+		for key, item := range s.peers {
+			if oldest == "" || item.last.Before(oldestLast) {
+				oldest, oldestLast = key, item.last
+			}
+			if item.handshakes.available(now, 2, 12) >= 1 && item.guests.available(now, 12, 64) >= 1 {
+				if victim == "" || item.last.Before(victimLast) {
+					victim, victimLast = key, item.last
+				}
+			}
+		}
+		if victim != "" {
+			delete(s.peers, victim)
+		} else if oldest != "" && now.Sub(oldestLast) >= 30*time.Second {
+			delete(s.peers, oldest)
+		}
+	}
 	if entry == nil && len(s.peers) < 4096 {
 		entry = new(peerBudget)
 		s.peers[peer] = entry
