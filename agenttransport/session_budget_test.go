@@ -11,11 +11,12 @@ func TestExchangeServerBudgetEvictsOldestNonExhaustedPeer(t *testing.T) {
 		peers: make(map[string]*peerBudget, 4096),
 	}
 	base := time.Now()
-	// Fill 4096 distinct non-exhausted peers with increasing timestamps.
+	// Fill 4096 distinct non-exhausted peers with increasing timestamps within the 2m prune window.
 	for i := 0; i < 4096; i++ {
 		at := base.Add(time.Duration(i) * time.Millisecond)
-		if !s.admitHandshake(fmt.Sprintf("198.51.100.%d-%d", i/256, i%256), at) {
-			t.Fatalf("peer %d should be admitted", i)
+		entry := s.budget(fmt.Sprintf("198.51.100.%d-%d", i/256, i%256), at)
+		if entry == nil || !entry.handshakes.take(at, 2, 12) {
+			t.Fatalf("peer %d should get a non-exhausted budget entry", i)
 		}
 	}
 	// 4097th peer must evict peer 0 (oldest non-exhausted) rather than failing closed.
