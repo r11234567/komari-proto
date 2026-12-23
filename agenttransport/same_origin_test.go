@@ -158,6 +158,42 @@ func TestFetchPanelKey(t *testing.T) {
 	}
 }
 
+func TestDiscoverPanelKey(t *testing.T) {
+	key, _, err := signatures.Generate(signatures.MLDSA65)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status := http.StatusOK
+	body := base64.StdEncoding.EncodeToString(key)
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != PanelKeyPath || r.URL.RawQuery != "" || r.Header.Get("Cf-Access-Client-Id") != "access-id" || r.Header.Get("Authorization") != "" {
+			t.Errorf("unexpected discovery request: %s %v", r.URL, r.Header)
+		}
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, body)
+	}))
+	defer server.Close()
+	wantDigest := sha256.Sum256(key)
+	access := http.Header{"Authorization": {"secret"}}
+	access.Set("Cf-Access-Client-Id", "access-id")
+
+	pin, fp, err := DiscoverPanelKey(t.Context(), server.Client(), server.URL, access)
+	if err != nil || !bytes.Equal(pin, key) || fp != hex.EncodeToString(wantDigest[:]) {
+		t.Fatalf("DiscoverPanelKey failed: fp=%q err=%v", fp, err)
+	}
+
+	body = base64.StdEncoding.EncodeToString([]byte("not-a-mldsa65-key"))
+	if _, _, err := DiscoverPanelKey(t.Context(), server.Client(), server.URL, access); err == nil {
+		t.Fatal("accepted invalid ML-DSA-65 key payload")
+	}
+
+	body = base64.StdEncoding.EncodeToString(key)
+	status = http.StatusNotFound
+	if _, _, err := DiscoverPanelKey(t.Context(), server.Client(), server.URL, access); err == nil {
+		t.Fatal("accepted non-200 discovery response")
+	}
+}
+
 func TestProtectedOriginHeaders(t *testing.T) {
 	for _, header := range []http.Header{{"Origin": {""}}, {"oRiGiN": nil}} {
 		if !HasOrigin(header) {
