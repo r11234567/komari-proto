@@ -144,6 +144,48 @@ func FetchPanelKey(ctx context.Context, base *http.Client, endpoint, fingerprint
 	return pin, nil
 }
 
+// DiscoverPanelKey retrieves the active ML-DSA-65 key from the HTTPS origin
+// without requiring a pre-shared SHA-256 fingerprint. TLS certificate
+// verification is strictly enforced.
+func DiscoverPanelKey(ctx context.Context, base *http.Client, endpoint string, access http.Header) ([]byte, string, error) {
+	origin, err := CanonicalOrigin(endpoint)
+	if err != nil {
+		return nil, "", err
+	}
+	client, err := verifiedHTTPSClient(base)
+	if err != nil {
+		return nil, "", err
+	}
+	defer client.CloseIdleConnections()
+	ctx, cancel := context.WithTimeout(ctx, handshakeTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, origin+PanelKeyPath, nil)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Header = accessHeaders(access)
+	req.Header.Set("Cache-Control", "no-store")
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, "", errors.New("panel public key is unavailable at this HTTPS address")
+	}
+	const limit = 4096
+	encoded, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil || len(encoded) > limit {
+		return nil, "", ErrAuthentication
+	}
+	pin, err := base64.StdEncoding.Strict().DecodeString(strings.TrimSpace(string(encoded)))
+	if err != nil || signatures.PublicAlgorithm(pin) != signatures.MLDSA65 {
+		return nil, "", errors.New("panel returned an invalid ML-DSA-65 public key")
+	}
+	digest := sha256.Sum256(pin)
+	return pin, hex.EncodeToString(digest[:]), nil
+}
+
 func verifiedHTTPSClient(base *http.Client) (*http.Client, error) {
 	client := http.Client{}
 	if base != nil {
