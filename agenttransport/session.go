@@ -26,9 +26,25 @@ type serverSession struct {
 	peer, agent         string
 	expires, guestUntil time.Time
 	lastUsed            time.Time
+	active              int
 	pin                 [sha256.Size]byte
 	top                 uint64
 	seen                [replayWindow / 64]uint64
+}
+
+func (s *ExchangeServer) beginRequest(item *serverSession) {
+	s.mu.Lock()
+	item.active++
+	s.mu.Unlock()
+}
+
+func (s *ExchangeServer) endRequest(item *serverSession) {
+	s.mu.Lock()
+	if item.active > 0 {
+		item.active--
+	}
+	item.lastUsed = time.Now()
+	s.mu.Unlock()
 }
 
 type sessionContext struct {
@@ -85,8 +101,10 @@ func AuthenticateSession(ctx context.Context, agent string) bool {
 			if otherID == session.id || other.agent != agent {
 				continue
 			}
-			if victim == nil || other.lastUsed.Before(victim.lastUsed) ||
-				(other.lastUsed.Equal(victim.lastUsed) && otherID < victimID) {
+			if victim == nil ||
+				(other.active == 0 && victim.active > 0) ||
+				((other.active == 0) == (victim.active == 0) && (other.lastUsed.Before(victim.lastUsed) ||
+					(other.lastUsed.Equal(victim.lastUsed) && otherID < victimID))) {
 				victimID, victim = otherID, other
 			}
 		}

@@ -23,8 +23,8 @@ import (
 )
 
 const (
-	PinFileEnv                 = "KOMARI_AGENT_PQ_PIN_FILE"
-	PanelKeyPath               = "/api/agent-pq/public-key"
+	PinFileEnv                  = "KOMARI_AGENT_PQ_PIN_FILE"
+	PanelKeyPath                = "/api/agent-pq/public-key"
 	defaultHTTP2SendPingTimeout = 30 * time.Second
 	defaultHTTP2PingTimeout     = 15 * time.Second
 )
@@ -297,16 +297,15 @@ func accessHeaders(headers http.Header) http.Header {
 	return out
 }
 
-func (t *protectedTransport) openSession(req *http.Request, outer http.Header) (*clientSession, error) {
+func (t *protectedTransport) openSession(endpoint url.URL, outer http.Header) (*clientSession, error) {
 	private, err := hpke.MLKEM768X25519().GenerateKey()
 	if err != nil {
 		return nil, err
 	}
 	public := private.PublicKey().Bytes()
 	body, _ := json.Marshal(exchangeRequest{Public: public, PublicKeyDigest: sha256.Sum256(t.pin)})
-	endpoint := *req.URL
 	endpoint.Path, endpoint.RawPath, endpoint.RawQuery, endpoint.Fragment, endpoint.ForceQuery = HandshakePath, "", "", "", false
-	ctx, cancel := context.WithTimeout(req.Context(), handshakeTimeout)
+	ctx, cancel := context.WithTimeout(context.Background(), handshakeTimeout)
 	defer cancel()
 	handshake, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), bytes.NewReader(body))
 	if err != nil {
@@ -357,42 +356,47 @@ func (t *protectedTransport) nextSession(req *http.Request, outer http.Header) (
 			t.mu.Unlock()
 			return session, nil
 		}
-		if op := t.opening; op != nil {
+		if op := t.opening; op == nil {
+			op = &sessionOpen{done: make(chan struct{})}
+			t.opening = op
+			endpoint := *req.URL
+			headers := outer.Clone()
+			t.mu.Unlock()
+			go func() {
+				session, err := t.openSession(endpoint, headers)
+				t.mu.Lock()
+				op.err = err
+				if err == nil {
+					if t.session != nil {
+						clear(t.session.root[:])
+					}
+					t.session = session
+				}
+				t.opening = nil
+				close(op.done)
+				t.mu.Unlock()
+			}()
+			select {
+			case <-req.Context().Done():
+				return clientSession{}, req.Context().Err()
+			case <-op.done:
+				if op.err != nil {
+					return clientSession{}, op.err
+				}
+				continue
+			}
+		} else {
 			t.mu.Unlock()
 			select {
 			case <-req.Context().Done():
 				return clientSession{}, req.Context().Err()
 			case <-op.done:
 				if op.err != nil {
-					if req.Context().Err() == nil && (errors.Is(op.err, context.Canceled) || errors.Is(op.err, context.DeadlineExceeded)) {
-						continue
-					}
 					return clientSession{}, op.err
 				}
 				continue
 			}
 		}
-		op := &sessionOpen{done: make(chan struct{})}
-		t.opening = op
-		t.mu.Unlock()
-		session, err := t.openSession(req, outer)
-		t.mu.Lock()
-		op.err = err
-		if err == nil {
-			if t.session != nil {
-				clear(t.session.root[:])
-			}
-			t.session = session
-			session.seq++
-		}
-		t.opening = nil
-		close(op.done)
-		var result clientSession
-		if session != nil {
-			result = *session
-		}
-		t.mu.Unlock()
-		return result, err
 	}
 }
 

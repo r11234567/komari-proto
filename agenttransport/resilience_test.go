@@ -531,7 +531,131 @@ func TestNextSessionCancelledLeaderDoesNotFailHealthyWaiter(t *testing.T) {
 	if res.err != nil || res.status != http.StatusOK {
 		t.Fatalf("healthy waiter failed: status=%d err=%v", res.status, res.err)
 	}
-	if handshakes.Load() < 2 {
-		t.Fatalf("expected waiter to retry handshake after leader cancel, got %d", handshakes.Load())
+	if handshakes.Load() != 1 {
+		t.Fatalf("expected detached shared handshake to complete once after leader cancel, got %d", handshakes.Load())
+	}
+}
+
+func TestTrustedSessionLRUPrefersIdleOverActiveStream(t *testing.T) {
+	s, err := NewExchangeServer("https://panel.example", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	var pin [sha256.Size]byte
+	s.SetDelegations([]Delegation{{ParentDigest: pin, Expires: now.Add(time.Hour).Unix()}})
+	const agent = "agent-active-lru"
+	ids := make([]string, maxTrustedPerAgent)
+	for i := range maxTrustedPerAgent {
+		id := fmt.Sprintf("sess-%02d", i)
+		ids[i] = id
+		item := &serverSession{
+			peer:       "198.51.100.1",
+			expires:    now.Add(10 * time.Minute),
+			guestUntil: now.Add(time.Minute),
+		}
+		if !s.insert(id, item, now) {
+			t.Fatalf("insert %s failed", id)
+		}
+		ctx := context.WithValue(context.Background(), sessionContextKey{}, sessionContext{server: s, id: id, item: item})
+		if !AuthenticateSession(ctx, agent) {
+			t.Fatalf("authenticate %s failed", id)
+		}
+		s.mu.Lock()
+		item.lastUsed = now.Add(time.Duration(i) * time.Second)
+		if i == 0 {
+			item.active = 1 // Oldest session carries an active long-lived stream.
+		}
+		s.mu.Unlock()
+	}
+
+	// Authenticate a 13th session: must evict ids[1] (oldest idle), NOT ids[0] (active).
+	newItem := &serverSession{
+		peer:       "198.51.100.1",
+		expires:    now.Add(10 * time.Minute),
+		guestUntil: now.Add(time.Minute),
+	}
+	if !s.insert("sess-new", newItem, now) {
+		t.Fatal("insert sess-new failed")
+	}
+	ctx := context.WithValue(context.Background(), sessionContextKey{}, sessionContext{server: s, id: "sess-new", item: newItem})
+	if !AuthenticateSession(ctx, agent) {
+		t.Fatal("authenticate sess-new failed")
+	}
+
+	s.mu.Lock()
+	_, activeStillPresent := s.sessions[ids[0]]
+	_, idleEvicted := s.sessions[ids[1]]
+	s.mu.Unlock()
+	if !activeStillPresent {
+		t.Fatal("active-stream session (ids[0]) was evicted instead of oldest idle session")
+	}
+	if idleEvicted {
+		t.Fatal("oldest idle session (ids[1]) should have been evicted")
+	}
+}
+
+func TestNextSessionShortTimeoutLeaderDoesNotAbortSharedHandshake(t *testing.T) {
+	var handshakes atomic.Int32
+	edge, pin := newProtectedFixture(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "ok")
+	}), nil, func(r *http.Response) error {
+		if r.Request.URL.Path == HandshakePath {
+			handshakes.Add(1)
+			time.Sleep(150 * time.Millisecond)
+		}
+		return nil
+	})
+	client, err := NewSameOriginClient(edge.Client(), edge.URL, pin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctxA, cancelA := context.WithTimeout(t.Context(), 25*time.Millisecond)
+	defer cancelA()
+	reqA, _ := http.NewRequestWithContext(ctxA, http.MethodPost, edge.URL+"/komari.example/Unary", strings.NewReader("a"))
+	reqA.Header.Set("Content-Type", "application/proto")
+
+	reqB, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, edge.URL+"/komari.example/Unary", strings.NewReader("b"))
+	reqB.Header.Set("Content-Type", "application/proto")
+
+	errA := make(chan error, 1)
+	go func() {
+		resp, err := client.Do(reqA)
+		if resp != nil {
+			_ = resp.Body.Close()
+		}
+		errA <- err
+	}()
+	time.Sleep(5 * time.Millisecond)
+
+	resB := make(chan struct {
+		status int
+		err    error
+	}, 1)
+	go func() {
+		resp, err := client.Do(reqB)
+		status := 0
+		if resp != nil {
+			status = resp.StatusCode
+			_, _ = io.Copy(io.Discard, resp.Body)
+			_ = resp.Body.Close()
+		}
+		resB <- struct {
+			status int
+			err    error
+		}{status: status, err: err}
+	}()
+
+	if err := <-errA; !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("caller A error = %v, want context.DeadlineExceeded", err)
+	}
+	b := <-resB
+	if b.err != nil || b.status != http.StatusOK {
+		t.Fatalf("caller B failed: status=%d err=%v", b.status, b.err)
+	}
+	if got := handshakes.Load(); got != 1 {
+		t.Fatalf("expected 1 shared handshake, got %d", got)
 	}
 }
