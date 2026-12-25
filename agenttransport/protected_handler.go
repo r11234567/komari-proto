@@ -89,7 +89,6 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	s.beginRequest(item)
 	defer s.endRequest(item)
 	if !policy.Bootstrap && !policy.Streaming && meta.HasBody && meta.ContentLength < 0 {
 		w.WriteHeader(http.StatusBadRequest)

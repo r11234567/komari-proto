@@ -32,12 +32,6 @@ type serverSession struct {
 	seen                [replayWindow / 64]uint64
 }
 
-func (s *ExchangeServer) beginRequest(item *serverSession) {
-	s.mu.Lock()
-	item.active++
-	s.mu.Unlock()
-}
-
 func (s *ExchangeServer) endRequest(item *serverSession) {
 	s.mu.Lock()
 	if item.active > 0 {
@@ -339,6 +333,7 @@ func (s *ExchangeServer) recordRequest(id string, item *serverSession, seq uint6
 	}
 	item.seen[index/64] |= mask
 	item.lastUsed = now
+	item.active++
 	return item.agent, true
 }
 
