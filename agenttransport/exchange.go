@@ -26,6 +26,7 @@ const (
 	handshakeTimeout     = 5 * time.Second
 	sessionLifetime      = 15 * time.Minute
 	guestLifetime        = time.Minute
+	offerClockSkew       = 2 * time.Minute
 )
 
 var ErrAuthentication = errors.New("post-quantum Agent session could not be authenticated")
@@ -230,17 +231,44 @@ func (s *ExchangeServer) Handshake(w http.ResponseWriter, r *http.Request) {
 }
 
 func verifyOffer(offer exchangeOffer, origin string, clientPublic, pin []byte) error {
-	now := time.Now()
+	_, _, err := verifyOfferAt(offer, origin, clientPublic, pin, time.Now())
+	return err
+}
+
+func verifyOfferAt(offer exchangeOffer, origin string, clientPublic, pin []byte, now time.Time) (time.Time, time.Time, error) {
 	d := offer.Delegation
 	if offer.Origin != origin || len(offer.ID) != 32 || offer.ClientPublicDigest != sha256.Sum256(clientPublic) ||
-		offer.Expires <= now.Unix() || offer.Expires > now.Add(sessionLifetime+time.Minute).Unix() ||
-		offer.GuestExpires <= now.Unix() || offer.GuestExpires > offer.Expires ||
-		d.Origin != origin || d.ParentDigest != sha256.Sum256(pin) || d.Expires <= now.Unix() ||
-		!signatures.Verify(signatures.MLDSA65, pin, d.transcript(), d.Signature) ||
-		!signatures.Verify(signatures.MLDSA65, d.Public, offer.transcript(), offer.Signature) {
-		return ErrAuthentication
+		d.Origin != origin || d.ParentDigest != sha256.Sum256(pin) {
+		return time.Time{}, time.Time{}, ErrAuthentication
 	}
-	return nil
+	if offer.GuestExpires <= 0 || offer.Expires < offer.GuestExpires ||
+		offer.Expires-offer.GuestExpires > int64(sessionLifetime.Seconds()) {
+		return time.Time{}, time.Time{}, ErrAuthentication
+	}
+	skewSec := int64(offerClockSkew.Seconds())
+	nowUnix := now.Unix()
+	if offer.Expires+skewSec <= nowUnix || offer.Expires > now.Add(sessionLifetime+offerClockSkew).Unix() ||
+		offer.GuestExpires+skewSec <= nowUnix || offer.GuestExpires > now.Add(guestLifetime+offerClockSkew).Unix() ||
+		d.Expires+skewSec <= nowUnix {
+		return time.Time{}, time.Time{}, ErrAuthentication
+	}
+	if !signatures.Verify(signatures.MLDSA65, pin, d.transcript(), d.Signature) ||
+		!signatures.Verify(signatures.MLDSA65, d.Public, offer.transcript(), offer.Signature) {
+		return time.Time{}, time.Time{}, ErrAuthentication
+	}
+	localExpires := time.Unix(offer.Expires, 0)
+	localGuestUntil := time.Unix(offer.GuestExpires, 0)
+	if offer.Expires-offer.GuestExpires == int64((sessionLifetime - guestLifetime).Seconds()) {
+		offset := localExpires.Add(-sessionLifetime).Sub(now)
+		if offset > offerClockSkew {
+			offset = offerClockSkew
+		} else if offset < -offerClockSkew {
+			offset = -offerClockSkew
+		}
+		localExpires = localExpires.Add(-offset)
+		localGuestUntil = localGuestUntil.Add(-offset)
+	}
+	return localExpires, localGuestUntil, nil
 }
 
 func readJSON(r io.Reader, target any) error {

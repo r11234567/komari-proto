@@ -146,6 +146,7 @@ func NewClient(base *http.Client, endpoint, caFile string) (*http.Client, error)
 	protocols := new(http.Protocols)
 	protocols.SetHTTP2(true)
 	transport.Protocols = protocols
+	applyHTTP2Watchdog(transport)
 	client.Transport = restrictedTransport{origin: authority(origin), base: transport}
 	client.CheckRedirect = func(*http.Request, []*http.Request) error {
 		return errors.New("Agent TLS redirects are forbidden")

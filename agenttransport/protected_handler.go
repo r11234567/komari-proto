@@ -93,7 +93,7 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	if policy.Bootstrap && (meta.ContentLength < 0 || meta.ContentLength > maxBootstrapBody) ||
+	if policy.Bootstrap && meta.ContentLength > maxBootstrapBody ||
 		!policy.Streaming && meta.ContentLength > maxProtectedUnary {
 		w.WriteHeader(http.StatusRequestEntityTooLarge)
 		return
@@ -154,10 +154,25 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 	// Pre-authentication enrollment needs at most a small, complete message.
 	// Other unary bodies are read only after application proof validation.
 	if meta.HasBody && policy.Bootstrap {
-		plain, err := io.ReadAll(io.LimitReader(r.Body, meta.ContentLength+1))
-		if err != nil || int64(len(plain)) != meta.ContentLength {
-			w.WriteHeader(http.StatusBadRequest)
-			return
+		var plain []byte
+		var err error
+		if meta.ContentLength >= 0 {
+			plain, err = io.ReadAll(io.LimitReader(r.Body, meta.ContentLength+1))
+			if err != nil || int64(len(plain)) != meta.ContentLength {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+		} else {
+			plain, err = io.ReadAll(io.LimitReader(r.Body, maxBootstrapBody+1))
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			if len(plain) > maxBootstrapBody {
+				w.WriteHeader(http.StatusRequestEntityTooLarge)
+				return
+			}
+			r.ContentLength = int64(len(plain))
 		}
 		r.Body = io.NopCloser(bytes.NewReader(plain))
 	}

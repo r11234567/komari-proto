@@ -25,6 +25,7 @@ type serverSession struct {
 	root                [32]byte
 	peer, agent         string
 	expires, guestUntil time.Time
+	lastUsed            time.Time
 	pin                 [sha256.Size]byte
 	top                 uint64
 	seen                [replayWindow / 64]uint64
@@ -55,13 +56,43 @@ func AuthenticateSession(ctx context.Context, agent string) bool {
 		return true
 	}
 	s := session.server
+	now := time.Now()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if agent == "" || s.sessions[session.id] != session.item || !s.live(session.item, time.Now()) {
+	if !now.Before(s.nextPrune) {
+		s.prune(now)
+	}
+	if agent == "" || s.sessions[session.id] != session.item || !s.live(session.item, now) {
 		return false
 	}
 	if session.item.agent != "" {
-		return session.item.agent == agent
+		if session.item.agent != agent {
+			return false
+		}
+		session.item.lastUsed = now
+		return true
+	}
+	if s.trustedByAgent[agent] >= maxTrustedPerAgent || len(s.sessions)-s.guestCount >= maxTrustedSessions {
+		s.prune(now)
+		if s.sessions[session.id] != session.item || !s.live(session.item, now) {
+			return false
+		}
+	}
+	if s.trustedByAgent[agent] >= maxTrustedPerAgent {
+		var victimID string
+		var victim *serverSession
+		for otherID, other := range s.sessions {
+			if otherID == session.id || other.agent != agent {
+				continue
+			}
+			if victim == nil || other.lastUsed.Before(victim.lastUsed) ||
+				(other.lastUsed.Equal(victim.lastUsed) && otherID < victimID) {
+				victimID, victim = otherID, other
+			}
+		}
+		if victim != nil {
+			s.removeSession(victimID, victim)
+		}
 	}
 	if len(s.sessions)-s.guestCount >= maxTrustedSessions || s.trustedByAgent[agent] >= maxTrustedPerAgent {
 		return false
@@ -69,6 +100,7 @@ func AuthenticateSession(ctx context.Context, agent string) bool {
 	s.releaseGuest(session.item.peer)
 	s.trustedByAgent[agent]++
 	session.item.agent = agent
+	session.item.lastUsed = now
 	return true
 }
 
@@ -164,22 +196,32 @@ func (s *ExchangeServer) admitHandshake(peer string, now time.Time) bool {
 func (s *ExchangeServer) insert(id string, item *serverSession, now time.Time) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.guestByPeer[item.peer] >= maxGuestPerPeer || s.guestCount >= maxGuestSessions {
+		s.prune(now)
+	}
 	if !s.live(item, now) || s.guestByPeer[item.peer] >= maxGuestPerPeer {
 		return false
 	}
 	if s.guestCount >= maxGuestSessions {
-		var oldestID string
-		var oldest *serverSession
-		for id, guest := range s.sessions {
-			if guest.agent == "" && (oldest == nil || guest.guestUntil.Before(oldest.guestUntil)) {
-				oldestID, oldest = id, guest
+		var victimID string
+		var victim *serverSession
+		var victimPeerCount int
+		for otherID, guest := range s.sessions {
+			if guest.agent != "" {
+				continue
+			}
+			peerCount := s.guestByPeer[guest.peer]
+			if victim == nil || peerCount > victimPeerCount ||
+				(peerCount == victimPeerCount && guest.guestUntil.Before(victim.guestUntil)) {
+				victimID, victim, victimPeerCount = otherID, guest, peerCount
 			}
 		}
-		if oldest == nil {
+		if victim == nil {
 			return false
 		}
-		s.removeSession(oldestID, oldest)
+		s.removeSession(victimID, victim)
 	}
+	item.lastUsed = now
 	s.sessions[id] = item
 	s.guestCount++
 	s.guestByPeer[item.peer]++
@@ -246,13 +288,15 @@ func (s *ExchangeServer) lookup(id string) (*serverSession, [32]byte, int) {
 			return nil, [32]byte{}, http.StatusTooManyRequests
 		}
 	}
+	item.lastUsed = now
 	return item, item.root, 0
 }
 
 func (s *ExchangeServer) recordRequest(id string, item *serverSession, seq uint64) (string, bool) {
+	now := time.Now()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.sessions[id] != item || !s.live(item, time.Now()) {
+	if s.sessions[id] != item || !s.live(item, now) {
 		return "", false
 	}
 	if seq > item.top {
@@ -276,6 +320,7 @@ func (s *ExchangeServer) recordRequest(id string, item *serverSession, seq uint6
 		return "", false
 	}
 	item.seen[index/64] |= mask
+	item.lastUsed = now
 	return item.agent, true
 }
 
