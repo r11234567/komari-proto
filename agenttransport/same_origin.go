@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -363,18 +364,27 @@ func (t *protectedTransport) nextSession(req *http.Request, outer http.Header) (
 			headers := outer.Clone()
 			t.mu.Unlock()
 			go func() {
-				session, err := t.openSession(endpoint, headers)
-				t.mu.Lock()
-				op.err = err
-				if err == nil {
-					if t.session != nil {
-						clear(t.session.root[:])
+				var (
+					session *clientSession
+					err     error
+				)
+				defer func() {
+					if r := recover(); r != nil {
+						err = fmt.Errorf("agent transport handshake panic: %v", r)
 					}
-					t.session = session
-				}
-				t.opening = nil
-				close(op.done)
-				t.mu.Unlock()
+					t.mu.Lock()
+					op.err = err
+					if err == nil {
+						if t.session != nil {
+							clear(t.session.root[:])
+						}
+						t.session = session
+					}
+					t.opening = nil
+					close(op.done)
+					t.mu.Unlock()
+				}()
+				session, err = t.openSession(endpoint, headers)
 			}()
 			select {
 			case <-req.Context().Done():

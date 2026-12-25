@@ -659,3 +659,101 @@ func TestNextSessionShortTimeoutLeaderDoesNotAbortSharedHandshake(t *testing.T) 
 		t.Fatalf("expected 1 shared handshake, got %d", got)
 	}
 }
+
+func TestRecordRequestAtomicallyIncrementsActiveCount(t *testing.T) {
+	server, err := NewExchangeServer("https://panel.example", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	var pin [sha256.Size]byte
+	server.SetDelegations([]Delegation{{ParentDigest: pin, Expires: now.Add(time.Hour).Unix()}})
+	item := &serverSession{
+		peer:       "peer-1",
+		agent:      "agent-1",
+		pin:        pin,
+		expires:    now.Add(sessionLifetime),
+		guestUntil: now.Add(guestLifetime),
+	}
+	if !server.insert("sess-atomic", item, now) {
+		t.Fatal("failed to insert session")
+	}
+
+	agent, fresh := server.recordRequest("sess-atomic", item, 1)
+	if !fresh || agent != "agent-1" {
+		t.Fatalf("first recordRequest: agent=%q fresh=%v, want agent-1/true", agent, fresh)
+	}
+	server.mu.Lock()
+	activeAfterFirst := item.active
+	server.mu.Unlock()
+	if activeAfterFirst != 1 {
+		t.Fatalf("active after first recordRequest = %d, want 1", activeAfterFirst)
+	}
+
+	if _, replayFresh := server.recordRequest("sess-atomic", item, 1); replayFresh {
+		t.Fatal("replayed sequence must be rejected")
+	}
+	server.mu.Lock()
+	activeAfterReplay := item.active
+	server.mu.Unlock()
+	if activeAfterReplay != 1 {
+		t.Fatalf("active changed on replay = %d, want 1", activeAfterReplay)
+	}
+
+	server.endRequest(item)
+	server.mu.Lock()
+	activeAfterEnd := item.active
+	server.mu.Unlock()
+	if activeAfterEnd != 0 {
+		t.Fatalf("active after endRequest = %d, want 0", activeAfterEnd)
+	}
+}
+
+type panicRoundTripper struct {
+	entered chan struct{}
+	once    sync.Once
+}
+
+func (p panicRoundTripper) RoundTrip(*http.Request) (*http.Response, error) {
+	p.once.Do(func() { close(p.entered) })
+	time.Sleep(30 * time.Millisecond)
+	panic("boom in handshake")
+}
+
+func TestNextSessionPanicInHandshakeUnblocksWaiters(t *testing.T) {
+	entered := make(chan struct{})
+	tr := &protectedTransport{
+		base:   panicRoundTripper{entered: entered},
+		origin: "https://panel.example",
+	}
+	req1, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, "https://panel.example/komari.example/Unary", nil)
+	req2, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, "https://panel.example/komari.example/Unary", nil)
+
+	errs := make(chan error, 2)
+	go func() {
+		_, err := tr.nextSession(req1, make(http.Header))
+		errs <- err
+	}()
+	<-entered
+	go func() {
+		_, err := tr.nextSession(req2, make(http.Header))
+		errs <- err
+	}()
+
+	for i := range 2 {
+		select {
+		case err := <-errs:
+			if err == nil || !strings.Contains(err.Error(), "panic") {
+				t.Fatalf("waiter %d error = %v, want panic error", i, err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatalf("waiter %d hung after handshake panic", i)
+		}
+	}
+	tr.mu.Lock()
+	opening := tr.opening
+	tr.mu.Unlock()
+	if opening != nil {
+		t.Fatal("t.opening was not cleared after handshake panic")
+	}
+}
