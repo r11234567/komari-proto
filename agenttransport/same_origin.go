@@ -364,6 +364,9 @@ func (t *protectedTransport) nextSession(req *http.Request, outer http.Header) (
 				return clientSession{}, req.Context().Err()
 			case <-op.done:
 				if op.err != nil {
+					if req.Context().Err() == nil && (errors.Is(op.err, context.Canceled) || errors.Is(op.err, context.DeadlineExceeded)) {
+						continue
+					}
 					return clientSession{}, op.err
 				}
 				continue

@@ -455,3 +455,83 @@ func TestHTTP2WatchdogDefaultsWithoutMutatingCallerConfig(t *testing.T) {
 		t.Fatal("NewClient mutated caller HTTP2 config")
 	}
 }
+
+func TestNextSessionCancelledLeaderDoesNotFailHealthyWaiter(t *testing.T) {
+	var handshakes atomic.Int32
+	started := make(chan struct{}, 1)
+	edge, pin := newProtectedFixture(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "ok")
+	}), nil, func(r *http.Response) error {
+		if r.Request.URL.Path == HandshakePath {
+			if handshakes.Add(1) == 1 {
+				select {
+				case started <- struct{}{}:
+				default:
+				}
+				time.Sleep(120 * time.Millisecond)
+			}
+		}
+		return nil
+	})
+	client, err := NewSameOriginClient(edge.Client(), edge.URL, pin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	leaderCtx, cancelLeader := context.WithCancel(t.Context())
+	defer cancelLeader()
+	leaderReq, err := http.NewRequestWithContext(leaderCtx, http.MethodPost, edge.URL+"/komari.example/Unary", strings.NewReader("leader"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaderReq.Header.Set("Content-Type", "application/proto")
+
+	waiterReq, err := http.NewRequestWithContext(t.Context(), http.MethodPost, edge.URL+"/komari.example/Unary", strings.NewReader("waiter"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiterReq.Header.Set("Content-Type", "application/proto")
+
+	leaderErr := make(chan error, 1)
+	go func() {
+		resp, err := client.Do(leaderReq)
+		if resp != nil {
+			_ = resp.Body.Close()
+		}
+		leaderErr <- err
+	}()
+	<-started
+
+	waiterResult := make(chan struct {
+		status int
+		err    error
+	}, 1)
+	go func() {
+		resp, err := client.Do(waiterReq)
+		status := 0
+		if resp != nil {
+			status = resp.StatusCode
+			_, _ = io.Copy(io.Discard, resp.Body)
+			_ = resp.Body.Close()
+		}
+		waiterResult <- struct {
+			status int
+			err    error
+		}{status: status, err: err}
+	}()
+
+	time.Sleep(20 * time.Millisecond)
+	cancelLeader()
+
+	if err := <-leaderErr; !errors.Is(err, context.Canceled) {
+		t.Fatalf("leader error = %v, want context.Canceled", err)
+	}
+	res := <-waiterResult
+	if res.err != nil || res.status != http.StatusOK {
+		t.Fatalf("healthy waiter failed: status=%d err=%v", res.status, res.err)
+	}
+	if handshakes.Load() < 2 {
+		t.Fatalf("expected waiter to retry handshake after leader cancel, got %d", handshakes.Load())
+	}
+}
