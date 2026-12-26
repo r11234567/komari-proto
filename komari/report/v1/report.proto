@@ -142,6 +142,18 @@ message InstallationObservation {
   string runtime_state_file = 16;
   string privileged_state_file = 17;
   string transport = 18;
+  PanelUpgradeReadiness panel_upgrade = 19;
+}
+
+// PanelUpgradeReadiness reports non-secret local prerequisites for
+// panel-triggered komari-host upgrades.
+message PanelUpgradeReadiness {
+  bool ready = 1;
+  string reason = 2;
+  bool host_tool_present = 3;
+  bool trust_configured = 4;
+  bool timer_installed = 5;
+  bool timer_active = 6;
 }
 
 // AgentCapabilities declares independently degradable runtime features.
