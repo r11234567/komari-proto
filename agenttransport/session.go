@@ -218,14 +218,17 @@ func (s *ExchangeServer) insert(id string, item *serverSession, now time.Time) b
 		var victimID string
 		var victim *serverSession
 		var victimPeerCount int
+		var victimIsSelf bool
 		for otherID, guest := range s.sessions {
 			if guest.agent != "" {
 				continue
 			}
 			peerCount := s.guestByPeer[guest.peer]
+			isSelf := guest.peer == item.peer
 			if victim == nil || peerCount > victimPeerCount ||
-				(peerCount == victimPeerCount && guest.guestUntil.Before(victim.guestUntil)) {
-				victimID, victim, victimPeerCount = otherID, guest, peerCount
+				(peerCount == victimPeerCount && isSelf && !victimIsSelf) ||
+				(peerCount == victimPeerCount && isSelf == victimIsSelf && guest.guestUntil.Before(victim.guestUntil)) {
+				victimID, victim, victimPeerCount, victimIsSelf = otherID, guest, peerCount, isSelf
 			}
 		}
 		if victim == nil {
