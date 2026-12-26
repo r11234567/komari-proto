@@ -212,6 +212,8 @@ message DatabaseMaintenance {
   bool all_succeeded = 4;
   DatabaseMaintenanceResult main = 5;
   DatabaseMaintenanceResult monitoring = 6;
+  DatabaseMaintenanceResult traffic_evidence = 7;
+  bool deferred = 8;
 }
 
 message DatabaseMaintenanceResult {
@@ -222,4 +224,5 @@ message DatabaseMaintenanceResult {
   bool success = 5;
   string error = 6;
   string size_error = 7;
+  bool deferred = 8;
 }
