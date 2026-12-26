@@ -126,7 +126,7 @@ func NewExchangeServer(origin string, clientIP func(*http.Request) string) (*Exc
 		origin: origin, clientIP: clientIP, signer: signer, public: public,
 		pins: make(map[[sha256.Size]byte]Delegation), sessions: make(map[string]*serverSession),
 		peers: make(map[string]*peerBudget), guestByPeer: make(map[string]int), trustedByAgent: make(map[string]int),
-		handshakes: make(chan struct{}, 4), requestIntros: make(chan struct{}, 64), guestBodies: make(chan struct{}, 24),
+		handshakes: make(chan struct{}, 32), requestIntros: make(chan struct{}, 64), guestBodies: make(chan struct{}, 24),
 	}, nil
 }
 
@@ -158,6 +158,7 @@ func (s *ExchangeServer) Handshake(w http.ResponseWriter, r *http.Request) {
 	}
 	peer := peerKey(s.clientIP, r)
 	if !s.admitHandshake(peer, time.Now()) {
+		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		return
 	}
@@ -165,6 +166,7 @@ func (s *ExchangeServer) Handshake(w http.ResponseWriter, r *http.Request) {
 	case s.handshakes <- struct{}{}:
 		defer func() { <-s.handshakes }()
 	default:
+		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		return
 	}
@@ -190,6 +192,7 @@ func (s *ExchangeServer) Handshake(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if atCapacity {
+		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		return
 	}
@@ -223,6 +226,7 @@ func (s *ExchangeServer) Handshake(w http.ResponseWriter, r *http.Request) {
 	session := &serverSession{peer: peer, expires: time.Unix(offer.Expires, 0), guestUntil: time.Unix(offer.GuestExpires, 0), pin: request.PublicKeyDigest}
 	copy(session.root[:], root)
 	if !s.insert(offer.ID, session, now) {
+		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		return
 	}

@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/hpke"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -121,22 +123,45 @@ type sessionOpen struct {
 	err  error
 }
 
-type protectedTransport struct {
-	base    http.RoundTripper
-	origin  string
-	pin     []byte
-	access  http.Header
+type sharedSessionState struct {
 	mu      sync.Mutex
 	opening *sessionOpen
 	session *clientSession
+}
+
+type protectedTransport struct {
+	base   http.RoundTripper
+	origin string
+	pin    []byte
+	access http.Header
+	state  *sharedSessionState
 }
 
 type clientSession struct {
 	id                  string
 	root                [32]byte
 	expires, guestUntil time.Time
+	renewAt             time.Time
 	authenticated       bool
 	seq                 uint64
+}
+
+func randomRenewJitter(max time.Duration) time.Duration {
+	if max <= 0 {
+		return 0
+	}
+	var b [8]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return 0
+	}
+	return time.Duration(binary.LittleEndian.Uint64(b[:]) % uint64(max))
+}
+
+func computeRenewAt(now, expires time.Time) time.Time {
+	if expires.Sub(now) > 6*time.Minute {
+		return expires.Add(-(2*time.Minute + randomRenewJitter(2*time.Minute)))
+	}
+	return expires.Add(-5 * time.Second)
 }
 
 // NewSameOriginClient keeps the existing HTTPS transport and protects the RPC
@@ -169,7 +194,38 @@ func NewSameOriginClientWithKey(base *http.Client, endpoint string, pin []byte, 
 	if err != nil {
 		return nil, err
 	}
-	client.Transport = &protectedTransport{base: client.Transport, origin: origin, pin: bytes.Clone(pin), access: accessHeaders(access)}
+	client.Transport = &protectedTransport{
+		base:   client.Transport,
+		origin: origin,
+		pin:    bytes.Clone(pin),
+		access: accessHeaders(access),
+		state:  &sharedSessionState{},
+	}
+	return client, nil
+}
+
+// CloneSameOriginClient creates an HTTP client backed by base (preserving its
+// timeout and transport settings) that shares the existing client's live PQ
+// session and singleflight handshake state.
+func CloneSameOriginClient(existing, base *http.Client) (*http.Client, error) {
+	if existing == nil {
+		return nil, errors.New("existing post-quantum client is required")
+	}
+	orig, ok := existing.Transport.(*protectedTransport)
+	if !ok || orig == nil || orig.state == nil {
+		return nil, errors.New("existing client does not use post-quantum same-origin transport")
+	}
+	client, err := verifiedHTTPSClient(base)
+	if err != nil {
+		return nil, err
+	}
+	client.Transport = &protectedTransport{
+		base:   client.Transport,
+		origin: orig.origin,
+		pin:    bytes.Clone(orig.pin),
+		access: orig.access.Clone(),
+		state:  orig.state,
+	}
 	return client, nil
 }
 
@@ -329,7 +385,8 @@ func (t *protectedTransport) openSession(endpoint url.URL, outer http.Header) (*
 	if reply.StatusCode != http.StatusOK || err != nil {
 		return nil, ErrAuthentication
 	}
-	localExpires, localGuestUntil, err := verifyOfferAt(offer, t.origin, public, t.pin, time.Now())
+	now := time.Now()
+	localExpires, localGuestUntil, err := verifyOfferAt(offer, t.origin, public, t.pin, now)
 	if err != nil {
 		return nil, err
 	}
@@ -342,50 +399,65 @@ func (t *protectedTransport) openSession(endpoint url.URL, outer http.Header) (*
 		return nil, err
 	}
 	defer clear(root)
-	session := &clientSession{id: offer.ID, expires: localExpires, guestUntil: localGuestUntil}
+	session := &clientSession{
+		id:         offer.ID,
+		expires:    localExpires,
+		guestUntil: localGuestUntil,
+		renewAt:    computeRenewAt(now, localExpires),
+	}
 	copy(session.root[:], root)
 	return session, nil
 }
 
+func (t *protectedTransport) startSessionOpenLocked(endpoint url.URL, headers http.Header) *sessionOpen {
+	op := &sessionOpen{done: make(chan struct{})}
+	t.state.opening = op
+	go func() {
+		var (
+			session *clientSession
+			err     error
+		)
+		defer func() {
+			if r := recover(); r != nil {
+				err = fmt.Errorf("agent transport handshake panic: %v", r)
+			}
+			t.state.mu.Lock()
+			op.err = err
+			if err == nil {
+				if t.state.session != nil {
+					clear(t.state.session.root[:])
+				}
+				t.state.session = session
+			} else if t.state.session != nil && !t.state.session.renewAt.IsZero() && time.Now().After(t.state.session.renewAt) {
+				// Avoid hot-looping background renewals when the panel is temporarily busy.
+				t.state.session.renewAt = time.Now().Add(15 * time.Second)
+			}
+			t.state.opening = nil
+			close(op.done)
+			t.state.mu.Unlock()
+		}()
+		session, err = t.openSession(endpoint, headers)
+	}()
+	return op
+}
+
 func (t *protectedTransport) nextSession(req *http.Request, outer http.Header) (clientSession, error) {
 	for {
-		t.mu.Lock()
-		if s := t.session; s != nil && time.Until(s.expires) > 5*time.Second &&
-			(s.authenticated || time.Until(s.guestUntil) > 5*time.Second) && s.seq < maxRequestSequence {
+		t.state.mu.Lock()
+		now := time.Now()
+		if s := t.state.session; s != nil && s.expires.Sub(now) > 5*time.Second &&
+			(s.authenticated || s.guestUntil.Sub(now) > 5*time.Second) && s.seq < maxRequestSequence {
+			if !s.renewAt.IsZero() && now.After(s.renewAt) && t.state.opening == nil {
+				t.startSessionOpenLocked(*req.URL, outer.Clone())
+			}
 			s.seq++
 			session := *s
-			t.mu.Unlock()
+			t.state.mu.Unlock()
 			return session, nil
 		}
-		if op := t.opening; op == nil {
-			op = &sessionOpen{done: make(chan struct{})}
-			t.opening = op
-			endpoint := *req.URL
-			headers := outer.Clone()
-			t.mu.Unlock()
-			go func() {
-				var (
-					session *clientSession
-					err     error
-				)
-				defer func() {
-					if r := recover(); r != nil {
-						err = fmt.Errorf("agent transport handshake panic: %v", r)
-					}
-					t.mu.Lock()
-					op.err = err
-					if err == nil {
-						if t.session != nil {
-							clear(t.session.root[:])
-						}
-						t.session = session
-					}
-					t.opening = nil
-					close(op.done)
-					t.mu.Unlock()
-				}()
-				session, err = t.openSession(endpoint, headers)
-			}()
+		if op := t.state.opening; op == nil {
+			op = t.startSessionOpenLocked(*req.URL, outer.Clone())
+			t.state.mu.Unlock()
 			select {
 			case <-req.Context().Done():
 				return clientSession{}, req.Context().Err()
@@ -396,7 +468,7 @@ func (t *protectedTransport) nextSession(req *http.Request, outer http.Header) (
 				continue
 			}
 		} else {
-			t.mu.Unlock()
+			t.state.mu.Unlock()
 			select {
 			case <-req.Context().Done():
 				return clientSession{}, req.Context().Err()
@@ -422,11 +494,45 @@ func (t *protectedTransport) RoundTrip(req *http.Request) (*http.Response, error
 	for key, values := range accessHeaders(req.Header) {
 		outer[key] = values
 	}
+	hasBody := req.Body != nil && req.Body != http.NoBody
+	replayGetBody := req.GetBody
+	canReplay := !hasBody || replayGetBody != nil
+	if hasBody && replayGetBody == nil && req.ContentLength > 0 && req.ContentLength <= maxProtectedUnary &&
+		!strings.HasPrefix(req.URL.Path, "/api/clients/transfer/") {
+		plain, err := io.ReadAll(io.LimitReader(req.Body, maxProtectedUnary+1))
+		_ = req.Body.Close()
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(plain)) > maxProtectedUnary {
+			return nil, errors.New("protected unary request is too large")
+		}
+		replayGetBody = func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewReader(plain)), nil
+		}
+		req.Body = io.NopCloser(bytes.NewReader(plain))
+		req.GetBody = replayGetBody
+		req.ContentLength = int64(len(plain))
+		canReplay = true
+	}
 	response, missing, err := t.roundTrip(req, outer.Clone())
-	// An intermediary can forge the outer rejection. Only replay the safe
-	// bodyless health request. Mutating RPCs reconnect on their next attempt.
-	if missing && req.Method == http.MethodGet && req.URL.Path == "/ping" && (req.Body == nil || req.Body == http.NoBody) {
-		response, _, err = t.roundTrip(req, outer)
+	// When the origin explicitly rejects with X-Komari-PQ-Session-Missing: 1
+	// before invoking the business handler, replay once on a fresh session for
+	// bodyless requests or bounded replayable unary requests.
+	if missing && canReplay {
+		if hasBody {
+			body, bodyErr := replayGetBody()
+			if bodyErr != nil {
+				return response, err
+			}
+			retryReq := req.Clone(req.Context())
+			retryReq.Body = body
+			retryReq.GetBody = replayGetBody
+			response, _, err = t.roundTrip(retryReq, outer)
+		} else {
+			retryReq := req.Clone(req.Context())
+			response, _, err = t.roundTrip(retryReq, outer)
+		}
 	}
 	return response, err
 }
@@ -523,12 +629,12 @@ func (t *protectedTransport) roundTrip(req *http.Request, outer http.Header) (*h
 		_ = response.Body.Close()
 		missing := response.StatusCode == http.StatusUnauthorized && response.Header.Get(sessionMissingHeader) == "1"
 		if missing {
-			t.mu.Lock()
-			if t.session != nil && t.session.id == session.id {
-				clear(t.session.root[:])
-				t.session = nil
+			t.state.mu.Lock()
+			if t.state.session != nil && t.state.session.id == session.id {
+				clear(t.state.session.root[:])
+				t.state.session = nil
 			}
-			t.mu.Unlock()
+			t.state.mu.Unlock()
 		}
 		if response.StatusCode == http.StatusRequestEntityTooLarge && strings.HasPrefix(req.URL.Path, "/api/clients/transfer/") {
 			// A proxy can reject ciphertext before the origin sees it. Expose
@@ -544,11 +650,11 @@ func (t *protectedTransport) roundTrip(req *http.Request, outer http.Header) (*h
 		return nil, false, ErrAuthentication
 	}
 	if result.Authenticated && !session.authenticated {
-		t.mu.Lock()
-		if t.session != nil && t.session.id == session.id {
-			t.session.authenticated = true
+		t.state.mu.Lock()
+		if t.state.session != nil && t.state.session.id == session.id {
+			t.state.session.authenticated = true
 		}
-		t.mu.Unlock()
+		t.state.mu.Unlock()
 	}
 	response.StatusCode = result.Status
 	response.Status = strconv.Itoa(result.Status) + " " + http.StatusText(result.Status)

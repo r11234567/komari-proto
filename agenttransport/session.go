@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	maxGuestSessions   = 128
-	maxGuestPerPeer    = 16
+	maxGuestSessions   = 256
+	maxGuestPerPeer    = 48
 	maxTrustedSessions = 4096
 	maxTrustedPerAgent = 12
 	maxRequestSequence = 1 << 20
@@ -176,7 +176,7 @@ func (s *ExchangeServer) budget(peer string, now time.Time) *peerBudget {
 			if oldest == "" || item.last.Before(oldestLast) {
 				oldest, oldestLast = key, item.last
 			}
-			if item.handshakes.available(now, 2, 12) >= 1 && item.guests.available(now, 12, 64) >= 1 {
+			if item.handshakes.available(now, 8, 48) >= 1 && item.guests.available(now, 12, 64) >= 1 {
 				if victim == "" || item.last.Before(victimLast) {
 					victim, victimLast = key, item.last
 				}
@@ -202,7 +202,7 @@ func (s *ExchangeServer) admitHandshake(peer string, now time.Time) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	entry := s.budget(peer, now)
-	return entry != nil && entry.handshakes.take(now, 2, 12) && s.global.take(now, 16, 48)
+	return entry != nil && entry.handshakes.take(now, 8, 48) && s.global.take(now, 64, 192)
 }
 
 func (s *ExchangeServer) insert(id string, item *serverSession, now time.Time) bool {

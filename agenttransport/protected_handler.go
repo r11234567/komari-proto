@@ -41,6 +41,8 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 	if status != 0 {
 		if status == http.StatusUnauthorized {
 			w.Header().Set(sessionMissingHeader, "1")
+		} else if status == http.StatusTooManyRequests {
+			w.Header().Set("Retry-After", "2")
 		}
 		w.WriteHeader(status)
 		return
@@ -73,6 +75,7 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 	select {
 	case s.requestIntros <- struct{}{}:
 	default:
+		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		return
 	}
@@ -104,6 +107,7 @@ func (s *ExchangeServer) ServeProtected(w http.ResponseWriter, r *http.Request, 
 		case s.guestBodies <- struct{}{}:
 			defer func() { <-s.guestBodies }()
 		default:
+			w.Header().Set("Retry-After", "2")
 			w.WriteHeader(http.StatusTooManyRequests)
 			return
 		}
