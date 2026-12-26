@@ -6,6 +6,7 @@ import (
 	"crypto"
 	"crypto/hpke"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -725,6 +726,7 @@ func TestNextSessionPanicInHandshakeUnblocksWaiters(t *testing.T) {
 	tr := &protectedTransport{
 		base:   panicRoundTripper{entered: entered},
 		origin: "https://panel.example",
+		state:  &sharedSessionState{},
 	}
 	req1, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, "https://panel.example/komari.example/Unary", nil)
 	req2, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, "https://panel.example/komari.example/Unary", nil)
@@ -750,10 +752,217 @@ func TestNextSessionPanicInHandshakeUnblocksWaiters(t *testing.T) {
 			t.Fatalf("waiter %d hung after handshake panic", i)
 		}
 	}
-	tr.mu.Lock()
-	opening := tr.opening
-	tr.mu.Unlock()
+	tr.state.mu.Lock()
+	opening := tr.state.opening
+	tr.state.mu.Unlock()
 	if opening != nil {
-		t.Fatal("t.opening was not cleared after handshake panic")
+		t.Fatal("t.state.opening was not cleared after handshake panic")
 	}
 }
+
+func TestTwentyConcurrentHandshakesAndRetryAfterOn429(t *testing.T) {
+	server, err := NewExchangeServer("https://panel.example", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pub, priv, err := signatures.Generate(signatures.MLDSA65)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, _, err := signatures.ParseSigner(signatures.MLDSA65, priv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delegation, err := server.Delegate(pub, signer, time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	server.SetDelegations([]Delegation{delegation})
+	pinDigest := sha256.Sum256(pub)
+
+	kp, err := hpke.MLKEM768X25519().GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bodyBytes := mustJSON(t, exchangeRequest{Public: kp.PublicKey().Bytes(), PublicKeyDigest: pinDigest})
+
+	var wg sync.WaitGroup
+	statuses := make([]int, 20)
+	for i := range 20 {
+		wg.Go(func() {
+			req, _ := http.NewRequest(http.MethodPost, "https://panel.example"+HandshakePath, bytes.NewReader(bodyBytes))
+			req.RemoteAddr = "203.0.113.10:12345"
+			rec := newSimpleRecorder()
+			server.Handshake(rec, req)
+			statuses[i] = rec.code
+		})
+	}
+	wg.Wait()
+	for i, code := range statuses {
+		if code != http.StatusOK {
+			t.Fatalf("handshake %d status = %d, want 200", i, code)
+		}
+	}
+
+	// Exhaust remaining burst (48 total) and confirm 429 includes Retry-After.
+	got429 := false
+	for range 40 {
+		req, _ := http.NewRequest(http.MethodPost, "https://panel.example"+HandshakePath, bytes.NewReader(bodyBytes))
+		req.RemoteAddr = "203.0.113.10:12345"
+		rec := newSimpleRecorder()
+		server.Handshake(rec, req)
+		if rec.code == http.StatusTooManyRequests {
+			got429 = true
+			if rec.header.Get("Retry-After") == "" {
+				t.Fatal("429 handshake response missing Retry-After header")
+			}
+			break
+		}
+	}
+	if !got429 {
+		t.Fatal("expected at least one 429 after exceeding per-peer handshake burst")
+	}
+}
+
+func TestCloneSameOriginClientSharesSinglePQSession(t *testing.T) {
+	var handshakes atomic.Int32
+	edge, pin := newProtectedFixture(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "ok")
+	}), nil, func(r *http.Response) error {
+		if r.Request.URL.Path == HandshakePath {
+			handshakes.Add(1)
+		}
+		return nil
+	})
+
+	c1, err := NewSameOriginClient(edge.Client(), edge.URL, pin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base2 := edge.Client()
+	base2.Timeout = 7 * time.Second
+	c2, err := CloneSameOriginClient(c1, base2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base3 := edge.Client()
+	base3.Timeout = 13 * time.Second
+	c3, err := CloneSameOriginClient(c1, base3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c2.Timeout != 7*time.Second || c3.Timeout != 13*time.Second {
+		t.Fatalf("cloned timeouts lost: c2=%v c3=%v", c2.Timeout, c3.Timeout)
+	}
+
+	var wg sync.WaitGroup
+	for idx, c := range []*http.Client{c1, c2, c3} {
+		wg.Go(func() {
+			resp, err := c.Post(edge.URL+"/komari.metrics.v1.MetricsService/SubmitMetrics", "application/proto", strings.NewReader(fmt.Sprintf("payload-%d", idx)))
+			if err != nil {
+				t.Errorf("client %d request failed: %v", idx, err)
+				return
+			}
+			_, _ = io.Copy(io.Discard, resp.Body)
+			_ = resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Errorf("client %d status = %d, want 200", idx, resp.StatusCode)
+			}
+		})
+	}
+	wg.Wait()
+	if got := handshakes.Load(); got != 1 {
+		t.Fatalf("3 shared clients performed %d handshakes, want 1", got)
+	}
+}
+
+func TestUnaryPostTransparentlyRehandshakesOnSessionMissing(t *testing.T) {
+	var handshakes atomic.Int32
+	var forceMissing atomic.Bool
+	var receivedBody atomic.Value
+	edge, pin := newProtectedFixture(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		receivedBody.Store(string(b))
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "accepted")
+	}), nil, func(r *http.Response) error {
+		if r.Request.URL.Path == HandshakePath {
+			handshakes.Add(1)
+			return nil
+		}
+		if forceMissing.CompareAndSwap(true, false) {
+			_ = r.Body.Close()
+			r.StatusCode = http.StatusUnauthorized
+			r.Status = "401 Unauthorized"
+			r.Header = http.Header{sessionMissingHeader: {"1"}}
+			r.Body = http.NoBody
+			r.ContentLength = 0
+		}
+		return nil
+	})
+
+	client, err := NewSameOriginClient(edge.Client(), edge.URL, pin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Warm up session.
+	resp, err := client.Post(edge.URL+"/komari.metrics.v1.MetricsService/SubmitMetrics", "application/proto", strings.NewReader("warmup"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || handshakes.Load() != 1 {
+		t.Fatalf("warmup failed: status=%d handshakes=%d", resp.StatusCode, handshakes.Load())
+	}
+
+	// Simulate server losing session on a SubmitMetrics POST whose body lacks GetBody.
+	forceMissing.Store(true)
+	payload := "metrics-after-restart"
+	req, err := http.NewRequest(http.MethodPost, edge.URL+"/komari.metrics.v1.MetricsService/SubmitMetrics", io.NopCloser(strings.NewReader(payload)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.ContentLength = int64(len(payload))
+	req.GetBody = nil
+	req.Header.Set("Content-Type", "application/proto")
+
+	resp, err = client.Do(req)
+	if err != nil {
+		t.Fatalf("POST after session loss failed: %v", err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || string(body) != "accepted" {
+		t.Fatalf("unexpected retry response: status=%d body=%q", resp.StatusCode, body)
+	}
+	if got, _ := receivedBody.Load().(string); got != payload {
+		t.Fatalf("retried request body = %q, want %q", got, payload)
+	}
+	if got := handshakes.Load(); got != 2 {
+		t.Fatalf("expected exactly 2 handshakes (warmup + re-handshake), got %d", got)
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+type simpleRecorder struct {
+	header http.Header
+	code   int
+	buf    bytes.Buffer
+}
+
+func newSimpleRecorder() *simpleRecorder {
+	return &simpleRecorder{header: make(http.Header), code: http.StatusOK}
+}
+
+func (r *simpleRecorder) Header() http.Header         { return r.header }
+func (r *simpleRecorder) WriteHeader(code int)        { r.code = code }
+func (r *simpleRecorder) Write(p []byte) (int, error) { return r.buf.Write(p) }
