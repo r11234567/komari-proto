@@ -1,5 +1,18 @@
 # 更新日志
 
+## v0.1.50
+
+相比 `v0.1.40`：
+
+- 新增无指纹 HTTPS 面板公钥发现辅助接口（`DiscoverPanelKey`），简化后量子节点登记流程。
+- 完善 `agenttransport` 后量子会话复用、握手容量与并发回收机制，补齐反代 429/5xx、时钟偏移、HTTP/2 Watchdog 及客池淘汰边界。
+- 在 `InstallationObservation` 中新增 `PanelUpgradeReadiness` 节点升级就绪状态上报字段。
+- 扩展 `VacuumDatabase` 管理契约，新增 `traffic_evidence` 与 `deferred` 字段。
+
+下游应用应固定本版标签指向的完整提交，配套 Agent `1.3.0`、Web `1.5.0` 和主控 `2.5.0`。
+
+[完整变更：v0.1.40 → v0.1.50](https://github.com/r11234567/komari-proto/compare/v0.1.40...v0.1.50)
+
 ## v0.1.40
 
 相比 `v0.1.38`（主控 `2.4.8-fix2` 使用的版本）：
